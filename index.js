@@ -12,5 +12,5 @@ const PORT = 3000;
 // START SERVER APP
 //////////////////////////////////////////////////////
 app.listen(PORT,()=> {
-    console.log(`My App listening to port ${PORT}`);
+    console.log(`shit is running at: ${PORT}`);
 });

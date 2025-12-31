@@ -1,4 +1,7 @@
 {
+  "name": "zaimproject",
+  "description": "project",
+  "main": "index.js",
   "scripts": {
     "init_tables": "node src/configs/createSchema.js && node src/configs/initTables.js",
     "start": "node index.js",
