@@ -17,9 +17,10 @@ app.use(express.urlencoded({extended:false}));
 //////////////////////////////////////////////////////
 // SETUP ROUTES
 //////////////////////////////////////////////////////
+const challengeRoutes = require("./routes/challengeRoutes");
 const userRoutes = require("./routes/userRoutes");
 app.use('/api', userRoutes)
-
+app.use("/api", challengeRoutes);
 
 //////////////////////////////////////////////////////
 // EXPORT APP

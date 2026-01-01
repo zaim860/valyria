@@ -88,7 +88,7 @@ pool.query(SQLSTATEMENT, (error, results, fields) => {
   if (error) {
     console.error("Error creating tables:", error);
   } else {
-    console.log("Simple Magical Academia Tables created successfully!", results);
+    console.log("Magical Academia Tables created successfully!", results);
   }
   process.exit();
 });
