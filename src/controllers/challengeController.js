@@ -85,26 +85,38 @@ module.exports.createCompletion = (req, res) => {
         return res.status(400).json({ message: "user_id and details required" });
     }
 
+    // 1. Validate challenge exists
     model.getChallengeById(challenge_id, (err, challenge) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
         if (challenge.length === 0) return res.status(404).json({ message: "Challenge not found" });
 
         const pointsToAdd = challenge[0].points;
 
-        model.createCompletion({ challenge_id, user_id, details }, (err2, result) => {
+        // 2. Validate user exists
+        model.getUserById(user_id, (err2, userResult) => {
             if (err2) return res.status(500).json({ message: "Internal Server Error" });
+            if (userResult.length === 0) {
+                return res.status(404).json({ message: "User not found" });
+            }
 
-            model.addPointsToUser(user_id, pointsToAdd, () => {
-                return res.status(201).json({
-                    completion_id: result.insertId,
-                    challenge_id,
-                    user_id,
-                    details
+            // 3. Create completion
+            model.createCompletion({ challenge_id, user_id, details }, (err3, result) => {
+                if (err3) return res.status(500).json({ message: "Internal Server Error" });
+
+                // 4. Add points
+                model.addPointsToUser(user_id, pointsToAdd, () => {
+                    return res.status(201).json({
+                        completion_id: result.insertId,
+                        challenge_id,
+                        user_id,
+                        details
+                    });
                 });
             });
         });
     });
 };
+
 
 // 6. GET COMPLETIONS FOR A CHALLENGE
 module.exports.getChallengeCompletions = (req, res) => {

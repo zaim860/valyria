@@ -1,5 +1,11 @@
 const pool = require("../services/db");
 
+
+module.exports.getUserById = (id, callback) => {
+    const sql = `SELECT user_id, username, points FROM User WHERE user_id = ?`;
+    pool.query(sql, [id], callback);
+};
+
 module.exports.createChallenge = (data, callback) => {
     const sql = `INSERT INTO WellnessChallenge (creator_id, description, points)
                  VALUES (?, ?, ?)`;
