@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS UserSpellbook;
 DROP TABLE IF EXISTS Spell;
 DROP TABLE IF EXISTS UserHouseMembership;
 DROP TABLE IF EXISTS House;
-DROP TABLE IF EXISTS UserProfile;
+
 
 DROP TABLE IF EXISTS UserCompletion;
 DROP TABLE IF EXISTS WellnessChallenge;
@@ -43,13 +43,7 @@ CREATE TABLE UserCompletion (
 -- GAMIFICATION TABLES
 -- ==============================
 
-CREATE TABLE UserProfile (
-    profile_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL UNIQUE,
-    level INT DEFAULT 1,
-    experience INT DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
-);
+
 
 CREATE TABLE House (
     house_id INT AUTO_INCREMENT PRIMARY KEY,

@@ -1,19 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const userController = require('../controllers/userController');
+const controller = require('../controllers/userController');
 const { validateUserBody, checkUsernameUnique } = require('../middleware/userMiddleware');
 
 router.post('/users',
      validateUserBody, 
      checkUsernameUnique, 
-     userController.createUser
+     controller.createUser
 );
-router.get('/users', userController.getAllUsers);
-router.get('/users/:user_id', userController.getUserById);
+router.get('/users', controller.getAllUsers);
+router.get('/users/:user_id', controller.getUserById);
 router.put('/users/:user_id', 
     validateUserBody, 
     checkUsernameUnique, 
-    userController.updateUser
+    controller.updateUser
 );
 // router.delete('/users/:user_id', userController.deleteUser);
 

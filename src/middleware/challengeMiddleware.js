@@ -30,7 +30,7 @@ module.exports.checkChallengeExists = (req, res, next) => {
             return res.status(404).json({ message: "Challenge not found" });
         }
 
-        req.challenge = result[0]; // store for next middleware/controller
+        req.challenge = result[0]; 
         next();
     });
 };

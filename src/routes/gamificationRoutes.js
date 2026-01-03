@@ -1,0 +1,61 @@
+const express = require("express");
+const router = express.Router();
+const controller = require("../controllers/gamificationController");
+const {
+    checkUserExists,
+    validateSpellBody,
+    checkSpellExists,
+    checkUserOwnsSpell,
+    validateHouseBody,
+    checkHouseExists,
+    checkUserInHouse
+} = require("../middleware/gamificationMiddleware");
+
+
+// ========== SPELL ROUTES ==========
+
+// GET all spells (shop)
+router.get("/spells", controller.getAllSpells);
+
+// BUY spell
+router.post(
+    "/users/:user_id/spells",
+    checkUserExists,
+    validateSpellBody,
+    checkSpellExists,
+    checkUserOwnsSpell,
+    controller.buySpell
+);
+
+// GET user's spellbook
+router.get(
+    "/users/:user_id/spells",
+    checkUserExists,
+    controller.getUserSpells
+);
+
+
+// ========== HOUSE ROUTES ==========
+
+// GET all houses (shop)
+router.get("/houses", controller.getAllHouses);
+
+// JOIN house
+router.post(
+    "/users/:user_id/houses",
+    checkUserExists,
+    validateHouseBody,
+    checkHouseExists,
+    checkUserInHouse,
+    controller.joinHouse
+);
+
+// GET user's houses
+router.get(
+    "/users/:user_id/houses",
+    checkUserExists,
+    controller.getUserHouses
+);
+
+
+module.exports = router;

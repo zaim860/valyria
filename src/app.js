@@ -19,9 +19,10 @@ app.use(express.urlencoded({extended:false}));
 //////////////////////////////////////////////////////
 const challengeRoutes = require("./routes/challengeRoutes");
 const userRoutes = require("./routes/userRoutes");
+const gamificationRoutes = require('./routes/gamificationRoutes');
 app.use('/api', userRoutes)
 app.use("/api", challengeRoutes);
-
+app.use('/api', gamificationRoutes);
 //////////////////////////////////////////////////////
 // EXPORT APP
 //////////////////////////////////////////////////////
