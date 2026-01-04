@@ -9,7 +9,7 @@ module.exports.validateUserBody = (req, res, next) => {
     }
 
     if (req.method === 'PUT' && (!username || points === undefined)) {
-        return res.status(400).json({ message: "Username and points required" });
+        return res.status(400).json({ message: "Username and/or points required" });
     }
 
     next();

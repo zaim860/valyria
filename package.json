@@ -1,6 +1,6 @@
 {
   "name": "zaimproject",
-  "description": "project",
+  "description": "Project to help people create and track wellness goals/challenges while gamifying the experience.",
   "main": "index.js",
   "scripts": {
     "init_tables": "node src/configs/createSchema.js && node src/configs/initTables.js",

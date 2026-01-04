@@ -1,4 +1,3 @@
-// middleware/challengeMiddleware.js
 const model = require("../models/challengeModel");
 
 module.exports.checkUserExists = (req, res, next) => {
@@ -49,7 +48,7 @@ module.exports.validateChallengeBody = (req, res, next) => {
     const { description, points } = req.body;
 
     if (!description || points === undefined) {
-        return res.status(400).json({ message: "description and points required" });
+        return res.status(400).json({ message: "description and/or points required" });
     }
 
     next();

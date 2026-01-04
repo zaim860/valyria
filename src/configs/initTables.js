@@ -79,9 +79,7 @@ CREATE TABLE UserSpellbook (
     UNIQUE KEY unique_user_spell (user_id, spell_id)
 );
 
--- ==============================
--- SAMPLE DATA (Spells Only)
--- ==============================
+
 
 INSERT INTO House (name, description, cost)
 VALUES
