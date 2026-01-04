@@ -4,7 +4,7 @@ const model = require('../models/userModel');
 module.exports.createUser = (req, res) => {
     const username = req.body.username;
     
-    // Middleware already validated, so just create the user
+    
     model.createUser({ username }, (err, result) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
 
@@ -36,7 +36,7 @@ module.exports.updateUser = (req, res) => {
     const id = req.params.user_id;
     const { username, points } = req.body;
 
-    // Middleware already validated, so just update the user
+    
     model.updateUser(id, { username, points }, (err, result) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
         if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
