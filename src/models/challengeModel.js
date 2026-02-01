@@ -2,7 +2,7 @@ const pool = require("../services/db");
 
 
 module.exports.getUserById = (id, callback) => {
-    const sql = `SELECT user_id, username, points FROM User WHERE user_id = ?`;
+    const sql = `SELECT user_id, username, email, points FROM User WHERE user_id = ?`;
     pool.query(sql, [id], callback);
 };
 

@@ -1,14 +1,18 @@
+const bcrypt = require('bcrypt');
 const model = require('../models/userModel');
 
 // Create User
 module.exports.createUser = (req, res) => {
-    const username = req.body.username;
-    
-    
-    model.createUser({ username }, (err, result) => {
+    const { username, email, password } = req.body;
+
+    bcrypt.hash(password, 10, (err, password_hash) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
 
-        res.status(201).json({ user_id: result.insertId, username, points: 0 });
+        model.createUser({ username, email, password_hash }, (err, result) => {
+            if (err) return res.status(500).json({ message: "Internal Server Error" });
+
+            res.status(201).json({ user_id: result.insertId, username, email, points: 0 });
+        });
     });
 };
 
@@ -34,13 +38,48 @@ module.exports.getUserById = (req, res) => {
 // Update User
 module.exports.updateUser = (req, res) => {
     const id = req.params.user_id;
-    const { username, points } = req.body;
+    const { username, email, points, password } = req.body;
 
-    
-    model.updateUser(id, { username, points }, (err, result) => {
+    const doUpdate = (password_hash) => {
+        const data = { username, email, points };
+        if (password_hash != null) data.password_hash = password_hash;
+
+        model.updateUser(id, data, (err, result) => {
+            if (err) return res.status(500).json({ message: "Internal Server Error" });
+            if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
+
+            res.status(200).json({ user_id: parseInt(id), username, email, points });
+        });
+    };
+
+    if (password && password.trim() !== '') {
+        bcrypt.hash(password, 10, (err, password_hash) => {
+            if (err) return res.status(500).json({ message: "Internal Server Error" });
+            doUpdate(password_hash);
+        });
+    } else {
+        doUpdate(null);
+    }
+};
+
+// Login
+module.exports.login = (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ message: "Email and password required" });
+    }
+
+    model.getUserByEmail(email, (err, results) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
-        if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
+        if (results.length === 0) return res.status(401).json({ message: "Invalid email or password" });
 
-        res.status(200).json({ user_id: parseInt(id), username, points });
+        const user = results[0];
+        bcrypt.compare(password, user.password_hash, (err, ok) => {
+            if (err) return res.status(500).json({ message: "Internal Server Error" });
+            if (!ok) return res.status(401).json({ message: "Invalid email or password" });
+
+            const { password_hash, ...safe } = user;
+            res.status(200).json({ user: safe });
+        });
     });
 };
