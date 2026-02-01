@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/gamificationController");
+const { verifyToken } = require("../middleware/authMiddleware");
 const {
     checkUserExists,
     validateSpellBody,
@@ -20,6 +21,7 @@ router.get("/spells", controller.getAllSpells);
 // BUY spell
 router.post(
     "/users/:user_id/spells",
+    verifyToken,
     checkUserExists,
     validateSpellBody,
     checkSpellExists,
@@ -30,6 +32,7 @@ router.post(
 // GET user's spellbook
 router.get(
     "/users/:user_id/spells",
+    verifyToken,
     checkUserExists,
     controller.getUserSpells
 );
@@ -43,6 +46,7 @@ router.get("/houses", controller.getAllHouses);
 // JOIN house
 router.post(
     "/users/:user_id/houses",
+    verifyToken,
     checkUserExists,
     validateHouseBody,
     checkHouseExists,
@@ -53,6 +57,7 @@ router.post(
 // GET user's houses
 router.get(
     "/users/:user_id/houses",
+    verifyToken,
     checkUserExists,
     controller.getUserHouses
 );

@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const model = require('../models/userModel');
+const { generateToken } = require('../middleware/authMiddleware');
 
 // Create User
 module.exports.createUser = (req, res) => {
@@ -78,8 +79,14 @@ module.exports.login = (req, res) => {
             if (err) return res.status(500).json({ message: "Internal Server Error" });
             if (!ok) return res.status(401).json({ message: "Invalid email or password" });
 
-            const { password_hash, ...safe } = user;
-            res.status(200).json({ user: safe });
+            const { password_hash, ...safeUser } = user;
+            const token = generateToken(safeUser);
+            
+            res.status(200).json({ 
+                user: safeUser,
+                token: token,
+                message: "Login successful"
+            });
         });
     });
 };

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Magical Academia</title>
+  <title>Dashboard - Magical Academia</title>
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/home.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600&display=swap" rel="stylesheet">
@@ -14,17 +15,69 @@
     <a href="/" class="brand">Magical Academia</a>
     <div class="links">
       <a href="/" class="link active">Home</a>
-      <a href="/login" class="link">Login</a>
-      <a href="/register" class="link">Register</a>
+      <a href="/profile" class="link">Profile</a>
+      <a href="#" class="link" id="logout-btn">Logout</a>
     </div>
   </nav>
 
   <main class="main">
-    <div class="page">
-      <h1 class="title">Welcome to Magical Academia</h1>
-      <p class="lead">Track your wellness challenges and earn house points.</p>
-      <p class="muted">Register or log in to begin.</p>
+    <div class="dashboard">
+      <div class="welcome-section">
+        <h1 class="title">Welcome back, <span id="username">Student</span>!</h1>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-number" id="user-points">0</div>
+            <div class="stat-label">Points</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="spell-count">0</div>
+            <div class="stat-label">Spells</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="house-count">0</div>
+            <div class="stat-label">Houses</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sections">
+        <div class="section">
+          <h2 class="section-title">Available Challenges</h2>
+          <div id="challenges-list" class="challenges-list">
+            <div class="loading">Loading challenges...</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">Quick Actions</h2>
+          <div class="actions">
+            <button class="action-btn" onclick="showCreateChallenge()">Create Challenge</button>
+            <button class="action-btn" onclick="window.location.href='/profile'">View Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Challenge Modal -->
+    <div id="create-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 class="modal-title">Create New Challenge</h3>
+        <form id="create-challenge-form">
+          <label for="description">Description</label>
+          <input id="description" name="description" type="text" placeholder="Walk for 30 minutes" required />
+          
+          <label for="points">Points Reward</label>
+          <input id="points" name="points" type="number" placeholder="50" min="1" required />
+          
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="hideCreateChallenge()">Cancel</button>
+            <button type="submit" class="btn">Create</button>
+          </div>
+        </form>
+      </div>
     </div>
   </main>
+
+  <script src="/js/home.js"></script>
 </body>
 </html>

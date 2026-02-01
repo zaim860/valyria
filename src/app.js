@@ -32,8 +32,12 @@ app.use(express.static(publicDir));
 // Page routes so /register and /login serve the right HTML
 app.get('/register', (req, res) => res.sendFile(path.join(publicDir, 'register.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(publicDir, 'login.html')));
-// Catch-all for SPA (Express 5 no longer accepts '*')
-app.get(/.*/, (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+app.get('/intro', (req, res) => res.sendFile(path.join(publicDir, 'intro.html')));
+app.get('/profile', (req, res) => res.sendFile(path.join(publicDir, 'profile.html')));
+// Home page for logged-in users
+app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+// Catch-all redirects to intro for new users
+app.get(/.*/, (req, res) => res.sendFile(path.join(publicDir, 'intro.html')));
 
 //////////////////////////////////////////////////////
 // EXPORT APP

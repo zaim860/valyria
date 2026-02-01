@@ -28,6 +28,9 @@
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (result) {
         if (result.ok) {
+          // Store user data and JWT token in localStorage
+          localStorage.setItem('userData', JSON.stringify(result.data.user));
+          localStorage.setItem('authToken', result.data.token);
           window.location.href = '/';
           return;
         }

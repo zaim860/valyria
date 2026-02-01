@@ -1,0 +1,85 @@
+.intro-hero {
+  text-align: center;
+  padding: 3rem 0;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  color: #d4a84b;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+  font-size: 1.3rem;
+  color: #e5e7eb;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.features {
+  display: grid;
+  gap: 2rem;
+  margin: 3rem 0;
+}
+
+.feature {
+  background: #1f2937;
+  padding: 2rem;
+  border: 1px solid #374151;
+}
+
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.feature-title {
+  font-family: 'Cinzel', serif;
+  color: #d4a84b;
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.feature-desc {
+  color: #d1d5db;
+  line-height: 1.5;
+}
+
+.cta-section {
+  text-align: center;
+  padding: 3rem 0;
+  border-top: 1px solid #374151;
+  margin-top: 3rem;
+}
+
+.cta-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.btn-primary {
+  background: #d4a84b;
+  color: #0f1419;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #e5b85c;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid #d4a84b;
+  color: #d4a84b;
+}
+
+.btn-secondary:hover {
+  background: #d4a84b;
+  color: #0f1419;
+}

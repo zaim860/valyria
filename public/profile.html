@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile - Magical Academia</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/profile.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="brand">Magical Academia</a>
+    <div class="links">
+      <a href="/" class="link">Home</a>
+      <a href="/profile" class="link active">Profile</a>
+      <a href="#" class="link" id="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="profile-container">
+      <div class="profile-header">
+        <h1 class="title">Your Profile</h1>
+        <div class="user-info">
+          <div class="user-avatar">👤</div>
+          <div class="user-details">
+            <h2 id="user-name">Loading...</h2>
+            <p id="user-email">Loading...</p>
+            <div class="points-display">
+              <span id="user-points">0</span> Points Available
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-sections">
+        <div class="section">
+          <h3 class="section-title">Your Spellbook</h3>
+          <div id="spells-container" class="items-grid">
+            <div class="loading">Loading spells...</div>
+          </div>
+          <div class="section-actions">
+            <button class="action-btn" onclick="showAvailableSpells()">Browse Spells</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title">House Memberships</h3>
+          <div id="houses-container" class="items-grid">
+            <div class="loading">Loading houses...</div>
+          </div>
+          <div class="section-actions">
+            <button class="action-btn" onclick="showAvailableHouses()">Browse Houses</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Spells Modal -->
+    <div id="spells-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 class="modal-title">Available Spells</h3>
+        <div id="available-spells" class="available-items">
+          <div class="loading">Loading...</div>
+        </div>
+        <button class="btn btn-secondary" onclick="hideSpellsModal()">Close</button>
+      </div>
+    </div>
+
+    <!-- Available Houses Modal -->
+    <div id="houses-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 class="modal-title">Available Houses</h3>
+        <div id="available-houses" class="available-items">
+          <div class="loading">Loading...</div>
+        </div>
+        <button class="btn btn-secondary" onclick="hideHousesModal()">Close</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/profile.js"></script>
+</body>
+</html>
