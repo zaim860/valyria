@@ -14,70 +14,110 @@
   <nav class="nav">
     <a href="/" class="brand">Magical Academia</a>
     <div class="links">
-      <a href="/" class="link">Home</a>
+      <a href="/" class="link">Dashboard</a>
+      <a href="/challenges" class="link">Challenges</a>
+      <a href="/shop" class="link">Magical Shop</a>
       <a href="/profile" class="link active">Profile</a>
       <a href="#" class="link" id="logout-btn">Logout</a>
     </div>
   </nav>
 
-  <main class="main">
+  <main class="main-profile">
     <div class="profile-container">
+      <!-- Profile Header -->
       <div class="profile-header">
-        <h1 class="title">Your Profile</h1>
-        <div class="user-info">
-          <div class="user-avatar">👤</div>
-          <div class="user-details">
-            <h2 id="user-name">Loading...</h2>
-            <p id="user-email">Loading...</p>
-            <div class="points-display">
-              <span id="user-points">0</span> Points Available
+        <div class="profile-avatar">
+          <div class="avatar-circle">🧙‍♂️</div>
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="profile-info">
+          <h1 class="profile-name" id="user-name">Loading...</h1>
+          <p class="profile-email" id="user-email">Loading...</p>
+          <div class="profile-level">
+            <span class="level-badge">Level <span id="user-level">1</span></span>
+            <span class="level-title" id="level-title">Novice Apprentice</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="stats-overview">
+        <h2 class="section-title">Your Magical Progress</h2>
+        <div class="stats-grid">
+          <div class="stat-card primary">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+              <div class="stat-number" id="user-points">0</div>
+              <div class="stat-label">Total Points Earned</div>
+              <div class="stat-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" id="points-progress"></div>
+                </div>
+                <span class="progress-text" id="points-next">Next milestone: 100 pts</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card spells">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+              <div class="stat-number" id="spell-count">0</div>
+              <div class="stat-label">Spells in Collection</div>
+              <div class="stat-subtext" id="spell-value">Total value: 0 points</div>
+            </div>
+          </div>
+
+          <div class="stat-card houses">
+            <div class="stat-icon">🏰</div>
+            <div class="stat-content">
+              <div class="stat-number" id="house-count">0</div>
+              <div class="stat-label">House Memberships</div>
+              <div class="stat-subtext" id="house-names">No houses joined</div>
+            </div>
+          </div>
+
+          <div class="stat-card challenges">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+              <div class="stat-number" id="challenges-completed">0</div>
+              <div class="stat-label">Challenges Completed</div>
+              <div class="stat-subtext">Keep up the great work!</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="profile-sections">
-        <div class="section">
-          <h3 class="section-title">Your Spellbook</h3>
-          <div id="spells-container" class="items-grid">
-            <div class="loading">Loading spells...</div>
-          </div>
-          <div class="section-actions">
-            <button class="action-btn" onclick="showAvailableSpells()">Browse Spells</button>
-          </div>
-        </div>
-
-        <div class="section">
-          <h3 class="section-title">House Memberships</h3>
-          <div id="houses-container" class="items-grid">
-            <div class="loading">Loading houses...</div>
-          </div>
-          <div class="section-actions">
-            <button class="action-btn" onclick="showAvailableHouses()">Browse Houses</button>
-          </div>
+      <!-- Achievements -->
+      <div class="achievements-section">
+        <h2 class="section-title">Achievements & Milestones</h2>
+        <div class="achievements-grid" id="achievements-grid">
+          <div class="loading">Loading achievements...</div>
         </div>
       </div>
-    </div>
 
-    <!-- Available Spells Modal -->
-    <div id="spells-modal" class="modal" hidden>
-      <div class="modal-content">
-        <h3 class="modal-title">Available Spells</h3>
-        <div id="available-spells" class="available-items">
-          <div class="loading">Loading...</div>
+      <!-- Recent Activity -->
+      <div class="activity-section">
+        <h2 class="section-title">Recent Activity</h2>
+        <div class="activity-timeline" id="activity-timeline">
+          <div class="loading">Loading recent activity...</div>
         </div>
-        <button class="btn btn-secondary" onclick="hideSpellsModal()">Close</button>
       </div>
-    </div>
 
-    <!-- Available Houses Modal -->
-    <div id="houses-modal" class="modal" hidden>
-      <div class="modal-content">
-        <h3 class="modal-title">Available Houses</h3>
-        <div id="available-houses" class="available-items">
-          <div class="loading">Loading...</div>
+      <!-- Quick Actions -->
+      <div class="quick-actions-section">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="actions-grid">
+          <a href="/challenges" class="action-card">
+            <div class="action-icon">⚔️</div>
+            <h3>Take on Challenges</h3>
+            <p>Earn more points by completing wellness challenges</p>
+          </a>
+          <a href="/shop" class="action-card">
+            <div class="action-icon">🛒</div>
+            <h3>Visit Shop</h3>
+            <p>Spend your points on spells and house memberships</p>
+          </a>
         </div>
-        <button class="btn btn-secondary" onclick="hideHousesModal()">Close</button>
       </div>
     </div>
   </main>

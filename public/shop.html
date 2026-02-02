@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magical Shop - Magical Academia</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/shop.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="brand">Magical Academia</a>
+    <div class="links">
+      <a href="/" class="link">Dashboard</a>
+      <a href="/challenges" class="link">Challenges</a>
+      <a href="/shop" class="link active">Magical Shop</a>
+      <a href="/profile" class="link">Profile</a>
+      <a href="#" class="link" id="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main-shop">
+    <div class="shop-container">
+      <!-- Header -->
+      <div class="shop-header">
+        <div class="header-content">
+          <h1 class="page-title">Magical Shop</h1>
+          <p class="page-subtitle">Spend your hard-earned points on powerful spells and prestigious house memberships</p>
+        </div>
+        <div class="points-display">
+          <span class="points-icon">⭐</span>
+          <div class="points-info">
+            <div class="points-amount" id="user-points">0</div>
+            <div class="points-label">Available Points</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shop Categories -->
+      <div class="shop-categories">
+        <button class="category-btn active" data-category="spells">
+          <span class="category-icon">📚</span>
+          Spell Collection
+        </button>
+        <button class="category-btn" data-category="houses">
+          <span class="category-icon">🏰</span>
+          House Memberships
+        </button>
+      </div>
+
+      <!-- Spells Section -->
+      <div id="spells-section" class="shop-section active">
+        <div class="section-header">
+          <h2 class="section-title">Spell Collection</h2>
+          <p class="section-desc">Expand your magical abilities with these powerful spells</p>
+        </div>
+        <div id="spells-grid" class="items-grid">
+          <div class="loading">Loading spells...</div>
+        </div>
+      </div>
+
+      <!-- Houses Section -->
+      <div id="houses-section" class="shop-section">
+        <div class="section-header">
+          <h2 class="section-title">House Memberships</h2>
+          <p class="section-desc">Join prestigious magical houses and unlock exclusive benefits</p>
+        </div>
+        <div id="houses-grid" class="items-grid">
+          <div class="loading">Loading houses...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Purchase Confirmation Modal -->
+    <div id="purchase-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 class="modal-title" id="modal-title">Confirm Purchase</h3>
+        <div class="purchase-details" id="purchase-details">
+          <!-- Purchase details will be inserted here -->
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="hidePurchaseModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirm-purchase-btn">Confirm Purchase</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/shop.js"></script>
+</body>
+</html>

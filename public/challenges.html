@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Challenges - Magical Academia</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/challenges.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="brand">Magical Academia</a>
+    <div class="links">
+      <a href="/" class="link">Dashboard</a>
+      <a href="/challenges" class="link active">Challenges</a>
+      <a href="/shop" class="link">Magical Shop</a>
+      <a href="/profile" class="link">Profile</a>
+      <a href="#" class="link" id="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main-challenges">
+    <div class="challenges-container">
+      <!-- Header -->
+      <div class="challenges-header">
+        <div class="header-content">
+          <h1 class="page-title">Wellness Challenges</h1>
+          <p class="page-subtitle">Complete challenges to earn magical points and grow stronger</p>
+        </div>
+        <button class="create-challenge-btn" onclick="showCreateChallenge()">
+          <span class="btn-icon">⚔️</span>
+          Create New Challenge
+        </button>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="challenge-stats">
+        <div class="stat-item">
+          <span class="stat-icon">⭐</span>
+          <div class="stat-info">
+            <div class="stat-number" id="user-points">0</div>
+            <div class="stat-label">Available Points</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">🎯</span>
+          <div class="stat-info">
+            <div class="stat-number" id="total-challenges">0</div>
+            <div class="stat-label">Total Challenges</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">✅</span>
+          <div class="stat-info">
+            <div class="stat-number" id="completed-today">0</div>
+            <div class="stat-label">Completed Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenges Grid -->
+      <div class="challenges-section">
+        <h2 class="section-title">Available Challenges</h2>
+        <div id="challenges-grid" class="challenges-grid">
+          <div class="loading">Loading challenges...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Challenge Modal -->
+    <div id="create-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 class="modal-title">Create New Challenge</h3>
+        <form id="create-challenge-form">
+          <label for="description">Challenge Description</label>
+          <input id="description" name="description" type="text" placeholder="Walk for 30 minutes" required />
+          
+          <label for="points">Points Reward</label>
+          <input id="points" name="points" type="number" placeholder="50" min="1" max="500" required />
+          
+          <div class="form-help">
+            <p>💡 <strong>Tips for good challenges:</strong></p>
+            <ul>
+              <li>Be specific and measurable</li>
+              <li>Set realistic but motivating goals</li>
+              <li>Points should reflect difficulty (10-500 range)</li>
+            </ul>
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="hideCreateChallenge()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Challenge</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/challenges.js"></script>
+</body>
+</html>

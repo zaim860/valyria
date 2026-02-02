@@ -25,14 +25,9 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('username').textContent = userData.username || 'Student';
   document.getElementById('user-points').textContent = userData.points || 0;
 
-  // Load user stats and challenges
+  // Load dashboard data
   async function loadDashboard() {
     try {
-      // Load challenges (public endpoint)
-      const challengesResponse = await fetch('/api/challenges');
-      const challenges = await challengesResponse.json();
-      displayChallenges(challenges);
-
       // Load user spells count (authenticated)
       const spellsResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`);
       if (spellsResponse.ok) {
@@ -47,6 +42,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('house-count').textContent = houses.length || 0;
       }
 
+      // Load recent activity
+      loadRecentActivity();
+
     } catch (error) {
       console.error('Error loading dashboard:', error);
       // If token is invalid, redirect to login
@@ -58,148 +56,41 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function displayChallenges(challenges) {
-    const container = document.getElementById('challenges-list');
+  function loadRecentActivity() {
+    const container = document.getElementById('recent-activity');
     
-    if (!challenges || challenges.length === 0) {
-      container.innerHTML = '<div class="loading">No challenges available</div>';
-      return;
-    }
+    // Simulate recent activity (in a real app, this would come from an API)
+    const activities = [
+      {
+        icon: '⭐',
+        title: 'Welcome to Magical Academia!',
+        desc: 'Your magical wellness journey begins now',
+        time: 'Just now'
+      },
+      {
+        icon: '🎯',
+        title: 'Ready for challenges?',
+        desc: 'Visit the Challenges page to start earning points',
+        time: '1 min ago'
+      },
+      {
+        icon: '🛒',
+        title: 'Explore the Magical Shop',
+        desc: 'Discover spells and houses waiting for you',
+        time: '2 min ago'
+      }
+    ];
 
-    container.innerHTML = challenges.map(challenge => `
-      <div class="challenge-item">
-        <div class="challenge-info">
-          <h4>${challenge.description}</h4>
-          <p>Created by User ${challenge.creator_id}</p>
+    container.innerHTML = activities.map(activity => `
+      <div class="activity-item">
+        <div class="activity-icon">${activity.icon}</div>
+        <div class="activity-content">
+          <div class="activity-title">${activity.title}</div>
+          <div class="activity-desc">${activity.desc}</div>
         </div>
-        <div style="display: flex; align-items: center;">
-          <span class="challenge-points">${challenge.points} pts</span>
-          <button class="complete-btn" onclick="completeChallenge(${challenge.challenge_id}, ${challenge.points})">
-            Complete
-          </button>
-        </div>
+        <div class="activity-time">${activity.time}</div>
       </div>
     `).join('');
-  }
-
-  // Make functions global so they can be called from HTML onclick
-  window.completeChallenge = async function(challengeId, points) {
-    try {
-      const response = await makeAuthenticatedRequest(`/api/challenges/${challengeId}`, {
-        method: 'POST',
-        body: JSON.stringify({
-          user_id: userData.user_id,
-          details: 'Completed via dashboard'
-        })
-      });
-
-      if (response.ok) {
-        // Update points in localStorage and display
-        userData.points = (userData.points || 0) + points;
-        localStorage.setItem('userData', JSON.stringify(userData));
-        document.getElementById('user-points').textContent = userData.points;
-        
-        alert(`Challenge completed! You earned ${points} points.`);
-        loadDashboard(); // Reload to refresh data
-      } else {
-        const error = await response.json();
-        alert(error.message || 'Error completing challenge');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Error completing challenge');
-    }
-  };
-
-  window.showCreateChallenge = function() {
-    console.log('showCreateChallenge called');
-    const modal = document.getElementById('create-modal');
-    if (modal) {
-      modal.hidden = false;
-      console.log('Modal shown');
-      // Focus on first input for better UX
-      const descInput = document.getElementById('description');
-      if (descInput) {
-        setTimeout(() => descInput.focus(), 100);
-      }
-    } else {
-      console.error('Modal not found when trying to show!');
-    }
-  };
-
-  window.hideCreateChallenge = function() {
-    console.log('hideCreateChallenge called');
-    const modal = document.getElementById('create-modal');
-    const form = document.getElementById('create-challenge-form');
-    if (modal) {
-      modal.hidden = true;
-      console.log('Modal hidden');
-    }
-    if (form) {
-      form.reset();
-    }
-  };
-
-  // Ensure modal is hidden on page load
-  const modal = document.getElementById('create-modal');
-  if (modal) {
-    modal.hidden = true;
-    console.log('Modal hidden on page load');
-  } else {
-    console.error('Modal not found!');
-  }
-
-  // Close modal when clicking outside
-  if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target.id === 'create-modal') {
-        window.hideCreateChallenge();
-      }
-    });
-  }
-
-  // Close modal with ESC key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const modal = document.getElementById('create-modal');
-      if (modal && !modal.hidden) {
-        window.hideCreateChallenge();
-      }
-    }
-  });
-
-  // Handle create challenge form
-  const form = document.getElementById('create-challenge-form');
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const formData = new FormData(e.target);
-      const challengeData = {
-        user_id: userData.user_id,
-        description: formData.get('description'),
-        points: parseInt(formData.get('points'))
-      };
-
-      try {
-        const response = await makeAuthenticatedRequest('/api/challenges', {
-          method: 'POST',
-          body: JSON.stringify(challengeData)
-        });
-
-        if (response.ok) {
-          window.hideCreateChallenge();
-          loadDashboard(); // Reload challenges
-          alert('Challenge created successfully!');
-        } else {
-          const error = await response.json();
-          alert(error.message || 'Error creating challenge');
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        alert('Error creating challenge');
-      }
-    });
   }
 
   // Logout functionality

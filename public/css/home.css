@@ -1,32 +1,111 @@
-.dashboard {
-  max-width: 64rem;
+.main-dashboard {
+  min-height: calc(100vh - 80px);
+  position: relative;
+}
+
+.dashboard-container {
+  max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
+  display: grid;
+  gap: 2rem;
 }
 
-.welcome-section {
-  margin-bottom: 3rem;
-}
-
-.stats {
+.welcome-header {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(31, 41, 55, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+  border: 1px solid #d4a84b;
+  border-radius: 8px;
+}
+
+.welcome-text {
+  flex: 1;
+}
+
+.dashboard-title {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  color: #d4a84b;
+  margin: 0 0 0.5rem 0;
+}
+
+.dashboard-subtitle {
+  color: #9ca3af;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.user-avatar-large {
+  font-size: 4rem;
+  background: #d4a84b;
+  color: #0f1419;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #e5b85c;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
-  margin-top: 2rem;
 }
 
 .stat-card {
-  background: #1f2937;
-  padding: 1.5rem;
+  background: rgba(31, 41, 55, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
   border: 1px solid #374151;
-  text-align: center;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4a84b;
+}
+
+.stat-card.points {
+  border-left: 4px solid #d4a84b;
+}
+
+.stat-card.spells {
+  border-left: 4px solid #5a33cc;
+}
+
+.stat-card.houses {
+  border-left: 4px solid #059669;
+}
+
+.stat-card.challenges {
+  border-left: 4px solid #dc2626;
+}
+
+.stat-icon {
+  font-size: 2.5rem;
+  opacity: 0.8;
+}
+
+.stat-content {
   flex: 1;
 }
 
 .stat-number {
   font-family: 'Cinzel', serif;
-  font-size: 2rem;
+  font-size: 2.5rem;
   color: #d4a84b;
   font-weight: 600;
+  line-height: 1;
 }
 
 .stat-label {
@@ -35,158 +114,155 @@
   margin-top: 0.5rem;
 }
 
-.sections {
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: 2fr 1fr;
-}
-
-.section {
-  background: #1f2937;
-  padding: 2rem;
-  border: 1px solid #374151;
+.quick-actions {
+  margin-top: 1rem;
 }
 
 .section-title {
   font-family: 'Cinzel', serif;
   color: #d4a84b;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   margin-bottom: 1.5rem;
+  text-align: center;
 }
 
-.challenges-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
 }
 
-.challenge-item {
-  background: #0f1419;
-  padding: 1.5rem;
+.action-card {
+  background: rgba(31, 41, 55, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
   border: 1px solid #374151;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  text-align: center;
 }
 
-.challenge-info h4 {
-  color: #fff;
-  margin: 0 0 0.5rem 0;
-  font-size: 1rem;
+.action-card:hover {
+  transform: translateY(-4px);
+  border-color: #d4a84b;
+  box-shadow: 0 8px 25px rgba(212, 168, 75, 0.15);
 }
 
-.challenge-info p {
+.action-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.action-card h3 {
+  font-family: 'Cinzel', serif;
+  color: #d4a84b;
+  font-size: 1.3rem;
+  margin: 0 0 0.75rem 0;
+}
+
+.action-card p {
   color: #9ca3af;
   margin: 0;
-  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-.challenge-points {
-  color: #d4a84b;
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
+.recent-activity {
+  margin-top: 1rem;
 }
 
-.complete-btn {
-  background: #5a33cc;
-  border: none;
-  color: #fff;
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-  margin-left: 1rem;
+.activity-list {
+  background: rgba(31, 41, 55, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 2rem;
+  min-height: 200px;
 }
 
-.complete-btn:hover {
-  background: #6a37de;
-}
-
-.actions {
+.activity-item {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #374151;
 }
 
-.action-btn {
-  background: #d4a84b;
-  color: #0f1419;
-  border: none;
-  padding: 1rem;
-  font-family: 'Cinzel', serif;
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  font-size: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  background: #374151;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-title {
+  color: #fff;
   font-weight: 600;
-  cursor: pointer;
+  margin: 0 0 0.25rem 0;
 }
 
-.action-btn:hover {
-  background: #e5b85c;
+.activity-desc {
+  color: #9ca3af;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.activity-time {
+  color: #6b7280;
+  font-size: 0.8rem;
 }
 
 .loading {
   color: #9ca3af;
   text-align: center;
   padding: 2rem;
-}
-
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.modal[hidden] {
-  display: none !important;
-}
-
-.modal-content {
-  background: #1f2937;
-  padding: 2rem;
-  border: 1px solid #374151;
-  max-width: 32rem;
-  width: 90%;
-}
-
-.modal-title {
-  font-family: 'Cinzel', serif;
-  color: #d4a84b;
-  margin-bottom: 1.5rem;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.btn-secondary {
-  background: transparent;
-  border: 2px solid #374151;
-  color: #9ca3af;
-}
-
-.btn-secondary:hover {
-  border-color: #d4a84b;
-  color: #d4a84b;
+  font-style: italic;
 }
 
 @media (max-width: 768px) {
-  .stats {
-    flex-direction: column;
+  .dashboard-container {
+    padding: 1rem;
+    gap: 1.5rem;
   }
   
-  .sections {
+  .welcome-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  
+  .dashboard-title {
+    font-size: 1.5rem;
+  }
+  
+  .stats-grid {
     grid-template-columns: 1fr;
   }
   
-  .challenge-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-card {
+    padding: 1.5rem;
+  }
+  
+  .user-avatar-large {
+    width: 4rem;
+    height: 4rem;
+    font-size: 3rem;
   }
 }

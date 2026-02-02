@@ -34,6 +34,8 @@ app.get('/register', (req, res) => res.sendFile(path.join(publicDir, 'register.h
 app.get('/login', (req, res) => res.sendFile(path.join(publicDir, 'login.html')));
 app.get('/intro', (req, res) => res.sendFile(path.join(publicDir, 'intro.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(publicDir, 'profile.html')));
+app.get('/challenges', (req, res) => res.sendFile(path.join(publicDir, 'challenges.html')));
+app.get('/shop', (req, res) => res.sendFile(path.join(publicDir, 'shop.html')));
 // Home page for logged-in users
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 // Catch-all redirects to intro for new users

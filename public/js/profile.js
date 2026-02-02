@@ -26,6 +26,35 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('user-email').textContent = userData.email || 'No email';
   document.getElementById('user-points').textContent = userData.points || 0;
 
+  // Calculate user level based on points
+  function calculateLevel(points) {
+    if (points < 100) return { level: 1, title: 'Novice Apprentice' };
+    if (points < 300) return { level: 2, title: 'Aspiring Student' };
+    if (points < 600) return { level: 3, title: 'Dedicated Scholar' };
+    if (points < 1000) return { level: 4, title: 'Skilled Practitioner' };
+    if (points < 1500) return { level: 5, title: 'Advanced Mage' };
+    return { level: 6, title: 'Master Wizard' };
+  }
+
+  // Update level display
+  const levelInfo = calculateLevel(userData.points || 0);
+  document.getElementById('user-level').textContent = levelInfo.level;
+  document.getElementById('level-title').textContent = levelInfo.title;
+
+  // Update progress bar
+  function updateProgressBar() {
+    const points = userData.points || 0;
+    const milestones = [100, 300, 600, 1000, 1500, 2000];
+    let nextMilestone = milestones.find(m => m > points) || 2000;
+    let prevMilestone = milestones.filter(m => m <= points).pop() || 0;
+    
+    const progress = ((points - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+    document.getElementById('points-progress').style.width = `${Math.min(progress, 100)}%`;
+    document.getElementById('points-next').textContent = `Next milestone: ${nextMilestone} pts`;
+  }
+
+  updateProgressBar();
+
   // Load profile data
   async function loadProfile() {
     try {
@@ -33,15 +62,29 @@ document.addEventListener('DOMContentLoaded', function() {
       const spellsResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`);
       if (spellsResponse.ok) {
         const spells = await spellsResponse.json();
-        displayUserSpells(spells);
+        document.getElementById('spell-count').textContent = spells.length || 0;
+        
+        const totalValue = spells.reduce((sum, spell) => sum + spell.cost, 0);
+        document.getElementById('spell-value').textContent = `Total value: ${totalValue} points`;
       }
 
       // Load user houses (authenticated)
       const housesResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/houses`);
       if (housesResponse.ok) {
         const houses = await housesResponse.json();
-        displayUserHouses(houses);
+        document.getElementById('house-count').textContent = houses.length || 0;
+        
+        if (houses.length > 0) {
+          const houseNames = houses.map(house => house.name).join(', ');
+          document.getElementById('house-names').textContent = houseNames;
+        }
       }
+
+      // Load achievements
+      loadAchievements();
+      
+      // Load recent activity
+      loadRecentActivity();
 
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -54,195 +97,110 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function displayUserSpells(spells) {
-    const container = document.getElementById('spells-container');
+  function loadAchievements() {
+    const container = document.getElementById('achievements-grid');
+    const points = userData.points || 0;
     
-    if (!spells || spells.length === 0) {
-      container.innerHTML = '<div class="empty-state">No spells in your spellbook yet.<br>Browse available spells to get started!</div>';
-      return;
-    }
+    const achievements = [
+      {
+        icon: '🌟',
+        title: 'First Steps',
+        desc: 'Join Magical Academia',
+        unlocked: true
+      },
+      {
+        icon: '💯',
+        title: 'Century Club',
+        desc: 'Earn 100 points',
+        unlocked: points >= 100
+      },
+      {
+        icon: '📚',
+        title: 'Spell Collector',
+        desc: 'Purchase your first spell',
+        unlocked: document.getElementById('spell-count').textContent > 0
+      },
+      {
+        icon: '🏰',
+        title: 'House Member',
+        desc: 'Join a magical house',
+        unlocked: document.getElementById('house-count').textContent > 0
+      },
+      {
+        icon: '⚡',
+        title: 'Power User',
+        desc: 'Earn 500 points',
+        unlocked: points >= 500
+      },
+      {
+        icon: '👑',
+        title: 'Master Wizard',
+        desc: 'Reach 1000 points',
+        unlocked: points >= 1000
+      }
+    ];
 
-    container.innerHTML = spells.map(spell => `
-      <div class="item-card">
-        <h4>${spell.name}</h4>
-        <p>${spell.description}</p>
-        <div class="item-cost">Cost: ${spell.cost} points</div>
-        <div class="item-date">Acquired: ${new Date(spell.acquired_at).toLocaleDateString()}</div>
+    container.innerHTML = achievements.map(achievement => `
+      <div class="achievement-card ${achievement.unlocked ? 'unlocked' : ''}">
+        <div class="achievement-icon">${achievement.icon}</div>
+        <div class="achievement-title">${achievement.title}</div>
+        <div class="achievement-desc">${achievement.desc}</div>
       </div>
     `).join('');
   }
 
-  function displayUserHouses(houses) {
-    const container = document.getElementById('houses-container');
+  function loadRecentActivity() {
+    const container = document.getElementById('activity-timeline');
     
-    if (!houses || houses.length === 0) {
-      container.innerHTML = '<div class="empty-state">You haven\'t joined any houses yet.<br>Browse available houses to join one!</div>';
-      return;
+    // Simulate recent activity based on user data
+    const activities = [
+      {
+        icon: '🎉',
+        title: 'Welcome to Magical Academia!',
+        desc: 'Your magical journey has begun',
+        time: 'Today'
+      },
+      {
+        icon: '⭐',
+        title: `Earned ${userData.points || 0} points`,
+        desc: 'Keep completing challenges to earn more',
+        time: 'Recently'
+      }
+    ];
+
+    // Add spell-related activity if user has spells
+    const spellCount = parseInt(document.getElementById('spell-count').textContent);
+    if (spellCount > 0) {
+      activities.splice(1, 0, {
+        icon: '📚',
+        title: `Collected ${spellCount} spell${spellCount > 1 ? 's' : ''}`,
+        desc: 'Your magical abilities are growing',
+        time: 'Recently'
+      });
     }
 
-    container.innerHTML = houses.map(house => `
-      <div class="item-card">
-        <h4>${house.name}</h4>
-        <p>${house.description}</p>
-        <div class="item-cost">Cost: ${house.cost} points</div>
-        <div class="item-date">Joined: ${new Date(house.joined_at).toLocaleDateString()}</div>
+    // Add house-related activity if user has houses
+    const houseCount = parseInt(document.getElementById('house-count').textContent);
+    if (houseCount > 0) {
+      activities.splice(1, 0, {
+        icon: '🏰',
+        title: `Joined ${houseCount} house${houseCount > 1 ? 's' : ''}`,
+        desc: 'You are now part of the magical community',
+        time: 'Recently'
+      });
+    }
+
+    container.innerHTML = activities.map(activity => `
+      <div class="activity-item">
+        <div class="activity-icon">${activity.icon}</div>
+        <div class="activity-content">
+          <div class="activity-title">${activity.title}</div>
+          <div class="activity-desc">${activity.desc}</div>
+        </div>
+        <div class="activity-time">${activity.time}</div>
       </div>
     `).join('');
   }
-
-  window.showAvailableSpells = async function() {
-    try {
-      const response = await fetch('/api/spells');
-      const spells = await response.json();
-      
-      const container = document.getElementById('available-spells');
-      container.innerHTML = spells.map(spell => `
-        <div class="available-item">
-          <h4>${spell.name}</h4>
-          <p>${spell.description}</p>
-          <div class="purchase-section">
-            <span class="item-cost">${spell.cost} points</span>
-            <button class="purchase-btn" 
-                    onclick="purchaseSpell(${spell.spell_id}, ${spell.cost})"
-                    ${userData.points < spell.cost ? 'disabled' : ''}>
-              ${userData.points < spell.cost ? 'Not enough points' : 'Purchase'}
-            </button>
-          </div>
-        </div>
-      `).join('');
-      
-      document.getElementById('spells-modal').hidden = false;
-    } catch (error) {
-      console.error('Error loading spells:', error);
-    }
-  };
-
-  window.showAvailableHouses = async function() {
-    try {
-      const response = await fetch('/api/houses');
-      const houses = await response.json();
-      
-      const container = document.getElementById('available-houses');
-      container.innerHTML = houses.map(house => `
-        <div class="available-item">
-          <h4>${house.name}</h4>
-          <p>${house.description}</p>
-          <div class="purchase-section">
-            <span class="item-cost">${house.cost} points</span>
-            <button class="purchase-btn" 
-                    onclick="joinHouse(${house.house_id}, ${house.cost})"
-                    ${userData.points < house.cost ? 'disabled' : ''}>
-              ${userData.points < house.cost ? 'Not enough points' : 'Join'}
-            </button>
-          </div>
-        </div>
-      `).join('');
-      
-      document.getElementById('houses-modal').hidden = false;
-    } catch (error) {
-      console.error('Error loading houses:', error);
-    }
-  };
-
-  window.purchaseSpell = async function(spellId, cost) {
-    try {
-      const response = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`, {
-        method: 'POST',
-        body: JSON.stringify({ spell_id: spellId })
-      });
-
-      if (response.ok) {
-        // Update points
-        userData.points -= cost;
-        localStorage.setItem('userData', JSON.stringify(userData));
-        document.getElementById('user-points').textContent = userData.points;
-        
-        alert('Spell purchased successfully!');
-        hideSpellsModal();
-        loadProfile(); // Reload to show new spell
-      } else {
-        const error = await response.json();
-        alert(error.message || 'Error purchasing spell');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Error purchasing spell');
-    }
-  };
-
-  window.joinHouse = async function(houseId, cost) {
-    try {
-      const response = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/houses`, {
-        method: 'POST',
-        body: JSON.stringify({ house_id: houseId })
-      });
-
-      if (response.ok) {
-        // Update points
-        userData.points -= cost;
-        localStorage.setItem('userData', JSON.stringify(userData));
-        document.getElementById('user-points').textContent = userData.points;
-        
-        alert('Successfully joined house!');
-        hideHousesModal();
-        loadProfile(); // Reload to show new house
-      } else {
-        const error = await response.json();
-        alert(error.message || 'Error joining house');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Error joining house');
-    }
-  };
-
-  function hideSpellsModal() {
-    const modal = document.getElementById('spells-modal');
-    if (modal) {
-      modal.hidden = true;
-    }
-  }
-
-  function hideHousesModal() {
-    const modal = document.getElementById('houses-modal');
-    if (modal) {
-      modal.hidden = true;
-    }
-  }
-
-  // Ensure modals are hidden on page load
-  const spellsModal = document.getElementById('spells-modal');
-  const housesModal = document.getElementById('houses-modal');
-  if (spellsModal) spellsModal.hidden = true;
-  if (housesModal) housesModal.hidden = true;
-
-  // Close modals when clicking outside
-  if (spellsModal) {
-    spellsModal.addEventListener('click', (e) => {
-      if (e.target.id === 'spells-modal') {
-        hideSpellsModal();
-      }
-    });
-  }
-
-  if (housesModal) {
-    housesModal.addEventListener('click', (e) => {
-      if (e.target.id === 'houses-modal') {
-        hideHousesModal();
-      }
-    });
-  }
-
-  // Close modals with ESC key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (spellsModal && !spellsModal.hidden) {
-        hideSpellsModal();
-      } else if (housesModal && !housesModal.hidden) {
-        hideHousesModal();
-      }
-    }
-  });
 
   // Logout functionality
   const logoutBtn = document.getElementById('logout-btn');
