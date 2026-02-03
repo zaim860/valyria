@@ -86,12 +86,22 @@ module.exports.getUserHouses = (user_id, callback) => {
 
 // GET user by ID (for points check)
 module.exports.getUserById = (id, callback) => {
-    const sql = `SELECT user_id, username, email, points, title FROM User WHERE user_id = ?`;
+    const sql = `SELECT user_id, username, email, points, title, highest_title_achieved FROM User WHERE user_id = ?`;
     pool.query(sql, [id], callback);
 };
 
 // DEDUCT points from user
 module.exports.deductPoints = (user_id, points, callback) => {
     const sql = `UPDATE User SET points = points - ? WHERE user_id = ?`;
-    pool.query(sql, [points, user_id], callback);
+    pool.query(sql, [points, user_id], (err, result) => {
+        if (err) return callback(err);
+        
+        // After deducting points, update title to maintain highest achieved
+        const userModel = require('./userModel');
+        userModel.updateHighestTitle(user_id, (titleErr) => {
+            if (titleErr) console.error("Error updating title after point deduction:", titleErr);
+            // Continue regardless of title update success
+            callback(null, result);
+        });
+    });
 };

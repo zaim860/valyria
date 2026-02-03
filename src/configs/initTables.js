@@ -22,7 +22,8 @@ CREATE TABLE User (
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     points INT DEFAULT 0,
-    title VARCHAR(255) DEFAULT 'Novice'
+    title VARCHAR(255) DEFAULT 'Novice Apprentice',
+    highest_title_achieved VARCHAR(255) DEFAULT 'Novice Apprentice'
 );
 
 CREATE TABLE WellnessChallenge (

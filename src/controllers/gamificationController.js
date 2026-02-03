@@ -60,8 +60,10 @@ module.exports.createSpell = (req, res) => {
     const { name, description, cost } = req.body;
     const user = req.user; // from middleware
 
-    // Check if user is Grand Master (1500+ points)
-    if (user.points < 1500) {
+    // Check if user has ever achieved Grand Master status OR currently has 1500+ points
+    const isGrandMaster = user.highest_title_achieved === 'Grand Master' || user.points >= 1500;
+    
+    if (!isGrandMaster) {
         return res.status(403).json({ message: "Only Grand Masters can create spells" });
     }
 

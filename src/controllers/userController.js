@@ -12,7 +12,15 @@ module.exports.createUser = (req, res) => {
         model.createUser({ username, email, password_hash }, (err, result) => {
             if (err) return res.status(500).json({ message: "Internal Server Error" });
 
-            res.status(201).json({ user_id: result.insertId, username, email, points: 0 });
+            // Return complete user data including title information
+            res.status(201).json({ 
+                user_id: result.insertId, 
+                username, 
+                email, 
+                points: 0,
+                title: 'Novice Apprentice',
+                highest_title_achieved: 'Novice Apprentice'
+            });
         });
     });
 };
@@ -49,7 +57,16 @@ module.exports.updateUser = (req, res) => {
             if (err) return res.status(500).json({ message: "Internal Server Error" });
             if (result.affectedRows === 0) return res.status(404).json({ message: "User not found" });
 
-            res.status(200).json({ user_id: parseInt(id), username, email, points });
+            // Update title based on new points if points were changed
+            if (points !== undefined) {
+                model.updateHighestTitle(id, (titleErr) => {
+                    if (titleErr) console.error("Error updating title:", titleErr);
+                    // Continue regardless of title update success
+                    res.status(200).json({ user_id: parseInt(id), username, email, points });
+                });
+            } else {
+                res.status(200).json({ user_id: parseInt(id), username, email, points });
+            }
         });
     };
 
@@ -79,13 +96,33 @@ module.exports.login = (req, res) => {
             if (err) return res.status(500).json({ message: "Internal Server Error" });
             if (!ok) return res.status(401).json({ message: "Invalid email or password" });
 
-            const { password_hash, ...safeUser } = user;
-            const token = generateToken(safeUser);
-            
-            res.status(200).json({ 
-                user: safeUser,
-                token: token,
-                message: "Login successful"
+            // Update user's title before sending response
+            model.updateHighestTitle(user.user_id, (titleErr) => {
+                if (titleErr) console.error("Error updating title on login:", titleErr);
+                
+                // Get updated user data
+                model.getUserById(user.user_id, (getUserErr, updatedResults) => {
+                    if (getUserErr) {
+                        // Fallback to original user data if update fails
+                        const { password_hash, ...safeUser } = user;
+                        const token = generateToken(safeUser);
+                        return res.status(200).json({ 
+                            user: safeUser,
+                            token: token,
+                            message: "Login successful"
+                        });
+                    }
+                    
+                    const updatedUser = updatedResults[0];
+                    const { password_hash, ...safeUser } = updatedUser;
+                    const token = generateToken(safeUser);
+                    
+                    res.status(200).json({ 
+                        user: safeUser,
+                        token: token,
+                        message: "Login successful"
+                    });
+                });
             });
         });
     });

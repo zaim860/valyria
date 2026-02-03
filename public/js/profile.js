@@ -21,97 +21,175 @@ document.addEventListener('DOMContentLoaded', function() {
     return fetch(url, { ...defaultOptions, ...options });
   }
 
-  // Update user info
-  document.getElementById('user-name').textContent = userData.username || 'Unknown User';
-  document.getElementById('user-email').textContent = userData.email || 'No email';
-  document.getElementById('user-points').textContent = userData.points || 0;
-
-  // Store user data for collections
+  // Store fresh user data and collections
+  let freshUserData = userData; // Will be updated with fresh data from server
   let userSpells = [];
   let userHouses = [];
 
-  // Calculate user level based on points
-  function calculateLevel(points) {
-    if (points < 100) return { level: 1, title: 'Novice Apprentice' };
-    if (points < 300) return { level: 2, title: 'Aspiring Student' };
-    if (points < 600) return { level: 3, title: 'Dedicated Scholar' };
-    if (points < 1000) return { level: 4, title: 'Skilled Practitioner' };
-    if (points < 1500) return { level: 5, title: 'Advanced Mage' };
-    return { level: 6, title: 'Grand Master' };
-  }
+  // Initialize UI with localStorage data first (prevents blank screen)
+  updateUserInterface(userData);
 
-  // Update level display
-  const levelInfo = calculateLevel(userData.points || 0);
-  document.getElementById('user-level').textContent = levelInfo.level;
-  document.getElementById('level-title').textContent = levelInfo.title;
+  // Function to update UI with fresh user data
+  function updateUserInterface(user) {
+    // Update basic info
+    document.getElementById('user-name').textContent = user.username || 'Unknown User';
+    document.getElementById('user-email').textContent = user.email || 'No email';
+    document.getElementById('user-points').textContent = user.points || 0;
 
-  // Show spell creation section for all users, but lock it for non-Grand Masters
-  const spellCreationSection = document.getElementById('spell-creation-section');
-  const currentPoints = userData.points || 0;
-  
-  if (currentPoints >= 1500) {
-    // Grand Master - show unlocked form
-    spellCreationSection.style.display = 'block';
-    spellCreationSection.classList.remove('locked');
-    document.getElementById('spell-creation-progress').style.display = 'none';
-  } else {
-    // Not Grand Master - show locked teaser
-    spellCreationSection.style.display = 'block';
-    spellCreationSection.classList.add('locked');
+    // Update level display using persistent title from database
+    // Fallback to calculating from points if title fields are missing
+    let userTitle = user.title || user.highest_title_achieved;
     
-    const pointsNeeded = 1500 - currentPoints;
-    const progressPercent = (currentPoints / 1500) * 100;
-    
-    // Update the subtitle
-    document.querySelector('.section-subtitle').innerHTML = `
-      🔒 <strong>Unlock spell creation by reaching Grand Master status!</strong><br>
-      You need <strong>${pointsNeeded} more points</strong> to create your own spells.
-    `;
-    
-    // Show and update progress indicator
-    const progressIndicator = document.getElementById('spell-creation-progress');
-    progressIndicator.style.display = 'block';
-    
-    document.getElementById('grandmaster-progress-fill').style.width = `${progressPercent}%`;
-    document.getElementById('grandmaster-progress-text').textContent = 
-      `${currentPoints} / 1500 points (${Math.round(progressPercent)}%)`;
-    
-    // Disable form inputs
-    const formInputs = spellCreationSection.querySelectorAll('input, textarea, button');
-    formInputs.forEach(input => {
-      input.disabled = true;
-      if (input.type !== 'submit') {
-        input.placeholder = 'Unlock at Grand Master level...';
-      }
-    });
-    
-    // Update button text
-    const createBtn = document.querySelector('.create-spell-btn');
-    if (createBtn) {
-      createBtn.innerHTML = `
-        <span class="btn-icon">🔒</span>
-        Unlock at 1500 Points (Grand Master)
-      `;
+    if (!userTitle || userTitle === 'Novice') {
+      // Calculate title from points if missing or old format
+      const points = user.points || 0;
+      if (points >= 1500) userTitle = 'Grand Master';
+      else if (points >= 1000) userTitle = 'Advanced Mage';
+      else if (points >= 600) userTitle = 'Skilled Practitioner';
+      else if (points >= 300) userTitle = 'Dedicated Scholar';
+      else if (points >= 100) userTitle = 'Aspiring Student';
+      else userTitle = 'Novice Apprentice';
     }
+    
+    // Calculate level number based on title (for display purposes)
+    function getLevelFromTitle(title) {
+      switch(title) {
+        case 'Grand Master': return 6;
+        case 'Advanced Mage': return 5;
+        case 'Skilled Practitioner': return 4;
+        case 'Dedicated Scholar': return 3;
+        case 'Aspiring Student': return 2;
+        default: return 1;
+      }
+    }
+    
+    document.getElementById('user-level').textContent = getLevelFromTitle(userTitle);
+    document.getElementById('level-title').textContent = userTitle;
+
+    // Update progress bar - if Grand Master, show completion
+    updateProgressBar(user.points, userTitle);
+
+    // Update spell creation section
+    updateSpellCreationSection(user);
   }
 
   // Update progress bar
-  function updateProgressBar() {
-    const points = userData.points || 0;
-    const milestones = [100, 300, 600, 1000, 1500, 2000];
-    let nextMilestone = milestones.find(m => m > points) || 2000;
-    let prevMilestone = milestones.filter(m => m <= points).pop() || 0;
-    
-    const progress = ((points - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
-    document.getElementById('points-progress').style.width = `${Math.min(progress, 100)}%`;
-    document.getElementById('points-next').textContent = `Next milestone: ${nextMilestone} pts`;
+  function updateProgressBar(points, title) {
+    if (title === 'Grand Master') {
+      // Grand Master - show completed
+      document.getElementById('points-progress').style.width = '100%';
+      document.getElementById('points-next').textContent = 'Grand Master achieved! 🎉';
+    } else {
+      // Still progressing
+      const milestones = [100, 300, 600, 1000, 1500, 2000];
+      let nextMilestone = milestones.find(m => m > points) || 2000;
+      let prevMilestone = milestones.filter(m => m <= points).pop() || 0;
+      
+      const progress = ((points - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+      document.getElementById('points-progress').style.width = `${Math.min(progress, 100)}%`;
+      document.getElementById('points-next').textContent = `Next milestone: ${nextMilestone} pts`;
+    }
   }
 
-  updateProgressBar();
+  // Update spell creation section
+  function updateSpellCreationSection(user) {
+    const spellCreationSection = document.getElementById('spell-creation-section');
+    const currentPoints = user.points || 0;
+    
+    // Get user title with fallback logic
+    let userTitle = user.title || user.highest_title_achieved;
+    let highestTitle = user.highest_title_achieved;
+    
+    if (!userTitle || userTitle === 'Novice') {
+      // Calculate from points if missing
+      if (currentPoints >= 1500) userTitle = 'Grand Master';
+      else if (currentPoints >= 1000) userTitle = 'Advanced Mage';
+      else if (currentPoints >= 600) userTitle = 'Skilled Practitioner';
+      else if (currentPoints >= 300) userTitle = 'Dedicated Scholar';
+      else if (currentPoints >= 100) userTitle = 'Aspiring Student';
+      else userTitle = 'Novice Apprentice';
+    }
+    
+    if (!highestTitle || highestTitle === 'Novice') {
+      highestTitle = userTitle; // Use current title as highest if missing
+    }
+    
+    if (userTitle === 'Grand Master' || highestTitle === 'Grand Master' || currentPoints >= 1500) {
+      // Grand Master - show unlocked form
+      spellCreationSection.style.display = 'block';
+      spellCreationSection.classList.remove('locked');
+      document.getElementById('spell-creation-progress').style.display = 'none';
+      
+      // Update subtitle for Grand Masters
+      document.querySelector('.section-subtitle').innerHTML = `
+        ✨ <strong>Welcome, Grand Master!</strong><br>
+        You have unlocked the ability to create your own spells for the academy.
+      `;
+    } else {
+      // Not Grand Master - show locked teaser
+      spellCreationSection.style.display = 'block';
+      spellCreationSection.classList.add('locked');
+      
+      const pointsNeeded = Math.max(0, 1500 - currentPoints);
+      const progressPercent = Math.min((currentPoints / 1500) * 100, 100);
+      
+      // Update the subtitle
+      if (pointsNeeded > 0) {
+        document.querySelector('.section-subtitle').innerHTML = `
+          🔒 <strong>Unlock spell creation by reaching Grand Master status!</strong><br>
+          You need <strong>${pointsNeeded} more points</strong> to create your own spells.
+        `;
+      } else {
+        document.querySelector('.section-subtitle').innerHTML = `
+          🔒 <strong>You've reached 1500 points!</strong><br>
+          Your Grand Master title is being processed. Refresh the page to see your new abilities.
+        `;
+      }
+      
+      // Show and update progress indicator
+      const progressIndicator = document.getElementById('spell-creation-progress');
+      progressIndicator.style.display = 'block';
+      
+      document.getElementById('grandmaster-progress-fill').style.width = `${progressPercent}%`;
+      document.getElementById('grandmaster-progress-text').textContent = 
+        `${currentPoints} / 1500 points (${Math.round(progressPercent)}%)`;
+      
+      // Disable form inputs
+      const formInputs = spellCreationSection.querySelectorAll('input, textarea, button');
+      formInputs.forEach(input => {
+        input.disabled = true;
+        if (input.type !== 'submit') {
+          input.placeholder = 'Unlock at Grand Master level...';
+        }
+      });
+      
+      // Update button text
+      const createBtn = document.querySelector('.create-spell-btn');
+      if (createBtn) {
+        createBtn.innerHTML = `
+          <span class="btn-icon">🔒</span>
+          Unlock at 1500 Points (Grand Master)
+        `;
+      }
+    }
+  }
 
   // Load profile data
   async function loadProfile() {
     try {
+      // First, get fresh user data from server
+      const userResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}`);
+      if (userResponse.ok) {
+        freshUserData = await userResponse.json();
+        // Update localStorage with fresh data
+        localStorage.setItem('userData', JSON.stringify(freshUserData));
+        // Update UI with fresh data
+        updateUserInterface(freshUserData);
+      } else {
+        // Fallback to localStorage data if server request fails
+        updateUserInterface(userData);
+      }
+
       // Load user spells (authenticated)
       const spellsResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`);
       if (spellsResponse.ok) {
@@ -134,11 +212,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
 
-      // Load achievements
-      loadAchievements();
+      // Load achievements (use fresh user data)
+      loadAchievements(freshUserData);
       
       // Load recent activity
-      loadRecentActivity();
+      loadRecentActivity(freshUserData);
 
       // Initialize collections display
       displaySpellsCollection();
@@ -154,9 +232,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function loadAchievements() {
+  function loadAchievements(user) {
     const container = document.getElementById('achievements-grid');
-    const points = userData.points || 0;
+    const points = user.points || 0;
+    const userTitle = user.title || user.highest_title_achieved || 'Novice Apprentice';
     
     const achievements = [
       {
@@ -192,8 +271,8 @@ document.addEventListener('DOMContentLoaded', function() {
       {
         icon: '👑',
         title: 'Grand Master',
-        desc: 'Reach 1000 points',
-        unlocked: points >= 1000
+        desc: 'Reach Grand Master status',
+        unlocked: userTitle === 'Grand Master'
       }
     ];
 
@@ -206,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function() {
     `).join('');
   }
 
-  function loadRecentActivity() {
+  function loadRecentActivity(user) {
     const container = document.getElementById('activity-timeline');
     
     // Simulate recent activity based on user data
@@ -219,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function() {
       },
       {
         icon: '⭐',
-        title: `Earned ${userData.points || 0} points`,
+        title: `Earned ${user.points || 0} points`,
         desc: 'Keep completing challenges to earn more',
         time: 'Recently'
       }
@@ -380,7 +459,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       try {
-        const response = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/create-spell`, {
+        const response = await makeAuthenticatedRequest(`/api/users/${freshUserData.user_id}/create-spell`, {
           method: 'POST',
           body: JSON.stringify(spellData)
         });
