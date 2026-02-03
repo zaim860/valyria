@@ -14,6 +14,12 @@ module.exports.getSpellById = (id, callback) => {
     pool.query(sql, [id], callback);
 };
 
+// CREATE new spell (Grand Master only)
+module.exports.createSpell = (data, callback) => {
+    const sql = `INSERT INTO Spell (name, description, cost, creator_id) VALUES (?, ?, ?, ?)`;
+    pool.query(sql, [data.name, data.description, data.cost, data.creator_id], callback);
+};
+
 // CHECK if user already owns spell
 module.exports.userOwnsSpell = (user_id, spell_id, callback) => {
     const sql = `SELECT * FROM UserSpellbook WHERE user_id = ? AND spell_id = ?`;
@@ -80,7 +86,7 @@ module.exports.getUserHouses = (user_id, callback) => {
 
 // GET user by ID (for points check)
 module.exports.getUserById = (id, callback) => {
-    const sql = `SELECT user_id, username, email, points FROM User WHERE user_id = ?`;
+    const sql = `SELECT user_id, username, email, points, title FROM User WHERE user_id = ?`;
     pool.query(sql, [id], callback);
 };
 

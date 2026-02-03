@@ -7,6 +7,7 @@ const {
     validateSpellBody,
     checkSpellExists,
     checkUserOwnsSpell,
+    validateSpellCreation,
     validateHouseBody,
     checkHouseExists,
     checkUserInHouse
@@ -35,6 +36,15 @@ router.get(
     verifyToken,
     checkUserExists,
     controller.getUserSpells
+);
+
+// CREATE new spell (Grand Master only)
+router.post(
+    "/users/:user_id/create-spell",
+    verifyToken,
+    checkUserExists,
+    validateSpellCreation,
+    controller.createSpell
 );
 
 

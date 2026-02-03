@@ -116,6 +116,46 @@
         </div>
       </div>
 
+      <!-- Spell Creation Section (Grand Master Only) -->
+      <div class="spell-creation-section" id="spell-creation-section" style="display: none;">
+        <h2 class="section-title">✨ Create New Spell</h2>
+        <p class="section-subtitle">As a Grand Master, you can create new spells for the academy!</p>
+        
+        <form id="spell-creation-form" class="spell-form">
+          <div class="form-group">
+            <label for="spell-name">Spell Name</label>
+            <input type="text" id="spell-name" name="name" required maxlength="255" placeholder="Enter spell name...">
+          </div>
+          
+          <div class="form-group">
+            <label for="spell-description">Description</label>
+            <textarea id="spell-description" name="description" required rows="3" placeholder="Describe what this spell does..."></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="spell-cost">Cost (Points)</label>
+            <input type="number" id="spell-cost" name="cost" required min="1" placeholder="How many points should this spell cost?">
+          </div>
+          
+          <button type="submit" class="create-spell-btn">
+            <span class="btn-icon">🪄</span>
+            Create Spell
+          </button>
+        </form>
+
+        <!-- Progress indicator for non-Grand Masters (will be added by JS) -->
+        <div id="spell-creation-progress" class="progress-indicator" style="display: none;">
+          <p>Your progress to Grand Master:</p>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="grandmaster-progress-fill"></div>
+          </div>
+          <p class="progress-text" id="grandmaster-progress-text"></p>
+          <p style="margin-top: 1rem; color: #9ca3af; font-size: 0.9rem;">
+            💡 Complete challenges to earn points and unlock spell creation!
+          </p>
+        </div>
+      </div>
+
       <!-- Recent Activity -->
       <div class="activity-section">
         <h2 class="section-title">Recent Activity</h2>
@@ -143,6 +183,7 @@
     </div>
   </main>
 
+  <script src="/js/notifications.js"></script>
   <script src="/js/profile.js"></script>
 </body>
 </html>

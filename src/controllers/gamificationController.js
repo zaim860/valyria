@@ -6,7 +6,10 @@ const model = require("../models/gamificationModel");
 // GET all spells
 module.exports.getAllSpells = (req, res) => {
     model.getAllSpells((err, results) => {
-        if (err) return res.status(500).json({ message: "Internal Server Error" });
+        if (err) {
+            console.error("Error in getAllSpells:", err);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
         res.status(200).json(results);
     });
 };
@@ -48,6 +51,42 @@ module.exports.getUserSpells = (req, res) => {
     model.getUserSpells(user_id, (err, results) => {
         if (err) return res.status(500).json({ message: "Internal Server Error" });
         res.status(200).json(results);
+    });
+};
+
+// CREATE new spell (Grand Master only)
+module.exports.createSpell = (req, res) => {
+    const user_id = req.params.user_id;
+    const { name, description, cost } = req.body;
+    const user = req.user; // from middleware
+
+    // Check if user is Grand Master (1500+ points)
+    if (user.points < 1500) {
+        return res.status(403).json({ message: "Only Grand Masters can create spells" });
+    }
+
+    const spellData = {
+        name,
+        description,
+        cost: parseInt(cost),
+        creator_id: user_id
+    };
+
+    model.createSpell(spellData, (err, result) => {
+        if (err) {
+            if (err.code === 'ER_DUP_ENTRY') {
+                return res.status(400).json({ message: "Spell name already exists" });
+            }
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        res.status(201).json({
+            message: "Spell created successfully",
+            spell_id: result.insertId,
+            name: spellData.name,
+            description: spellData.description,
+            cost: spellData.cost
+        });
     });
 };
 

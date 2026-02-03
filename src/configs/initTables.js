@@ -21,7 +21,8 @@ CREATE TABLE User (
     username VARCHAR(255) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    points INT DEFAULT 0
+    points INT DEFAULT 0,
+    title VARCHAR(255) DEFAULT 'Novice'
 );
 
 CREATE TABLE WellnessChallenge (
@@ -68,7 +69,10 @@ CREATE TABLE Spell (
     spell_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE,
     description TEXT,
-    cost INT NOT NULL
+    cost INT NOT NULL,
+    creator_id INT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (creator_id) REFERENCES User(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE UserSpellbook (

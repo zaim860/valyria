@@ -37,13 +37,63 @@ document.addEventListener('DOMContentLoaded', function() {
     if (points < 600) return { level: 3, title: 'Dedicated Scholar' };
     if (points < 1000) return { level: 4, title: 'Skilled Practitioner' };
     if (points < 1500) return { level: 5, title: 'Advanced Mage' };
-    return { level: 6, title: 'Master Wizard' };
+    return { level: 6, title: 'Grand Master' };
   }
 
   // Update level display
   const levelInfo = calculateLevel(userData.points || 0);
   document.getElementById('user-level').textContent = levelInfo.level;
   document.getElementById('level-title').textContent = levelInfo.title;
+
+  // Show spell creation section for all users, but lock it for non-Grand Masters
+  const spellCreationSection = document.getElementById('spell-creation-section');
+  const currentPoints = userData.points || 0;
+  
+  if (currentPoints >= 1500) {
+    // Grand Master - show unlocked form
+    spellCreationSection.style.display = 'block';
+    spellCreationSection.classList.remove('locked');
+    document.getElementById('spell-creation-progress').style.display = 'none';
+  } else {
+    // Not Grand Master - show locked teaser
+    spellCreationSection.style.display = 'block';
+    spellCreationSection.classList.add('locked');
+    
+    const pointsNeeded = 1500 - currentPoints;
+    const progressPercent = (currentPoints / 1500) * 100;
+    
+    // Update the subtitle
+    document.querySelector('.section-subtitle').innerHTML = `
+      🔒 <strong>Unlock spell creation by reaching Grand Master status!</strong><br>
+      You need <strong>${pointsNeeded} more points</strong> to create your own spells.
+    `;
+    
+    // Show and update progress indicator
+    const progressIndicator = document.getElementById('spell-creation-progress');
+    progressIndicator.style.display = 'block';
+    
+    document.getElementById('grandmaster-progress-fill').style.width = `${progressPercent}%`;
+    document.getElementById('grandmaster-progress-text').textContent = 
+      `${currentPoints} / 1500 points (${Math.round(progressPercent)}%)`;
+    
+    // Disable form inputs
+    const formInputs = spellCreationSection.querySelectorAll('input, textarea, button');
+    formInputs.forEach(input => {
+      input.disabled = true;
+      if (input.type !== 'submit') {
+        input.placeholder = 'Unlock at Grand Master level...';
+      }
+    });
+    
+    // Update button text
+    const createBtn = document.querySelector('.create-spell-btn');
+    if (createBtn) {
+      createBtn.innerHTML = `
+        <span class="btn-icon">🔒</span>
+        Unlock at 1500 Points (Grand Master)
+      `;
+    }
+  }
 
   // Update progress bar
   function updateProgressBar() {
@@ -141,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
       },
       {
         icon: '👑',
-        title: 'Master Wizard',
+        title: 'Grand Master',
         desc: 'Reach 1000 points',
         unlocked: points >= 1000
       }
@@ -309,4 +359,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Load profile on page load
   loadProfile();
+
+  // Handle spell creation form submission
+  const spellForm = document.getElementById('spell-creation-form');
+  if (spellForm) {
+    spellForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(spellForm);
+      const spellData = {
+        name: formData.get('name').trim(),
+        description: formData.get('description').trim(),
+        cost: parseInt(formData.get('cost'))
+      };
+
+      // Basic validation
+      if (!spellData.name || !spellData.description || !spellData.cost || spellData.cost < 1) {
+        showNotification('Please fill in all fields with valid data', 'error');
+        return;
+      }
+
+      try {
+        const response = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/create-spell`, {
+          method: 'POST',
+          body: JSON.stringify(spellData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showNotification(`Spell "${result.name}" created successfully!`, 'success');
+          spellForm.reset();
+          // Refresh the page to show updated spell list
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        } else {
+          showNotification(result.message || 'Failed to create spell', 'error');
+        }
+      } catch (error) {
+        console.error('Error creating spell:', error);
+        showNotification('Error creating spell. Please try again.', 'error');
+      }
+    });
+  }
 });

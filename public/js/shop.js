@@ -31,6 +31,8 @@ document.addEventListener('DOMContentLoaded', function() {
   // Load shop data
   async function loadShopData() {
     try {
+      console.log('Loading shop data...');
+      
       // Load user's current spells and houses
       const [spellsResponse, housesResponse, userSpellsResponse, userHousesResponse] = await Promise.all([
         fetch('/api/spells'),
@@ -39,17 +41,34 @@ document.addEventListener('DOMContentLoaded', function() {
         makeAuthenticatedRequest(`/api/users/${userData.user_id}/houses`)
       ]);
 
+      console.log('API responses received:', {
+        spells: spellsResponse.ok,
+        houses: housesResponse.ok,
+        userSpells: userSpellsResponse.ok,
+        userHouses: userHousesResponse.ok
+      });
+
       const [allSpells, allHouses] = await Promise.all([
         spellsResponse.json(),
         housesResponse.json()
       ]);
 
+      console.log('Data parsed:', { spells: allSpells.length, houses: allHouses.length });
+
       if (userSpellsResponse.ok) {
         userSpells = await userSpellsResponse.json();
+        console.log('User spells loaded:', userSpells.length);
+      } else {
+        console.error('Failed to load user spells:', userSpellsResponse.status);
+        userSpells = [];
       }
 
       if (userHousesResponse.ok) {
         userHouses = await userHousesResponse.json();
+        console.log('User houses loaded:', userHouses.length);
+      } else {
+        console.error('Failed to load user houses:', userHousesResponse.status);
+        userHouses = [];
       }
 
       displaySpells(allSpells);
@@ -57,6 +76,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
     } catch (error) {
       console.error('Error loading shop data:', error);
+      
+      // Show error state
+      document.getElementById('spells-grid').innerHTML = `
+        <div class="empty-state">
+          <h3>Error Loading Spells</h3>
+          <p>Please refresh the page to try again.</p>
+        </div>
+      `;
+      
+      document.getElementById('houses-grid').innerHTML = `
+        <div class="empty-state">
+          <h3>Error Loading Houses</h3>
+          <p>Please refresh the page to try again.</p>
+        </div>
+      `;
     }
   }
 
@@ -128,9 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     ${isMember || !canAfford ? 'disabled' : ''}>
               ${isMember ? 'Already Member' : !canAfford ? 'Not Enough Points' : 'Join House'}
             </button>
-            <button class="preview-btn" onclick="previewHouse(${house.house_id})">
-              Learn More
-            </button>
+           
           </div>
         </div>
       `;
@@ -217,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('user-points').textContent = userData.points;
         
         // Show success message
-        showSuccessMessage(`${currentPurchase.type === 'spell' ? 'Spell purchased' : 'House joined'} successfully!`);
+        showSuccess(`${currentPurchase.type === 'spell' ? 'Spell purchased' : 'House joined'} successfully!`);
         
         // Hide modal and reload data
         window.hidePurchaseModal();
@@ -232,30 +264,6 @@ document.addEventListener('DOMContentLoaded', function() {
       alert(`Error ${currentPurchase.type === 'spell' ? 'purchasing spell' : 'joining house'}`);
     }
   });
-
-  function showSuccessMessage(message) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: #059669;
-      color: white;
-      padding: 1rem 2rem;
-      border-radius: 6px;
-      font-weight: 600;
-      z-index: 10000;
-      animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-      notification.style.animation = 'slideOut 0.3s ease';
-      setTimeout(() => notification.remove(), 300);
-    }, 3000);
-  }
 
   // Modal event handlers
   const modal = document.getElementById('purchase-modal');

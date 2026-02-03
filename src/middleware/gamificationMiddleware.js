@@ -30,6 +30,7 @@ module.exports.validateSpellBody = (req, res, next) => {
     next();
 };
 
+
 module.exports.checkSpellExists = (req, res, next) => {
     const spell_id = req.body.spell_id;
 
@@ -56,6 +57,25 @@ module.exports.checkUserOwnsSpell = (req, res, next) => {
 
         next();
     });
+};
+
+// Validate spell creation body
+module.exports.validateSpellCreation = (req, res, next) => {
+    const { name, description, cost } = req.body;
+    
+    if (!name || !description || !cost) {
+        return res.status(400).json({ message: "Name, description, and cost are required" });
+    }
+    
+    if (isNaN(cost) || parseInt(cost) < 1) {
+        return res.status(400).json({ message: "Cost must be a positive number" });
+    }
+    
+    if (name.length > 255) {
+        return res.status(400).json({ message: "Name must be 255 characters or less" });
+    }
+    
+    next();
 };
 
 

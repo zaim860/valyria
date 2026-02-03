@@ -8,13 +8,13 @@ module.exports.createUser = (data, callback) => {
 
 // GET all users (exclude password_hash)
 module.exports.getAllUsers = (callback) => {
-    const sql = `SELECT user_id, username, email, points FROM User`;
+    const sql = `SELECT user_id, username, email, points, title FROM User`;
     pool.query(sql, callback);
 };
 
 // GET user by ID (exclude password_hash)
 module.exports.getUserById = (id, callback) => {
-    const sql = `SELECT user_id, username, email, points FROM User WHERE user_id = ?`;
+    const sql = `SELECT user_id, username, email, points, title FROM User WHERE user_id = ?`;
     pool.query(sql, [id], callback);
 };
 
@@ -22,11 +22,11 @@ module.exports.getUserById = (id, callback) => {
 module.exports.updateUser = (id, data, callback) => {
     const hasPassword = data.password_hash != null;
     const sql = hasPassword
-        ? `UPDATE User SET username = ?, email = ?, password_hash = ?, points = ? WHERE user_id = ?`
-        : `UPDATE User SET username = ?, email = ?, points = ? WHERE user_id = ?`;
+        ? `UPDATE User SET username = ?, email = ?, password_hash = ?, points = ?, title = ? WHERE user_id = ?`
+        : `UPDATE User SET username = ?, email = ?, points = ?, title = ? WHERE user_id = ?`;
     const params = hasPassword
-        ? [data.username, data.email, data.password_hash, data.points, id]
-        : [data.username, data.email, data.points, id];
+        ? [data.username, data.email, data.password_hash, data.points, data.title || 'Novice', id]
+        : [data.username, data.email, data.points, data.title || 'Novice', id];
     pool.query(sql, params, callback);
 };
 
@@ -44,6 +44,6 @@ module.exports.isEmailTaken = (email, callback) => {
 
 // GET user by email (includes password_hash for login)
 module.exports.getUserByEmail = (email, callback) => {
-    const sql = `SELECT user_id, username, email, password_hash, points FROM User WHERE email = ?`;
+    const sql = `SELECT user_id, username, email, password_hash, points, title FROM User WHERE email = ?`;
     pool.query(sql, [email], callback);
 };

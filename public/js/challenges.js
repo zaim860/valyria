@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('user-points').textContent = userData.points;
         
         // Show success message
-        showSuccessMessage(`Challenge completed! You earned ${points} points.`);
+        showSuccess(`Challenge completed! You earned ${points} points.`);
         
       } else {
         const error = await response.json();
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       if (response.ok) {
-        showSuccessMessage('Challenge deleted successfully!');
+        showSuccess('Challenge deleted successfully!');
         loadChallenges(); // Reload challenges
       } else {
         const error = await response.json();
@@ -153,31 +153,6 @@ document.addEventListener('DOMContentLoaded', function() {
       form.reset();
     }
   };
-
-  function showSuccessMessage(message) {
-    // Create a temporary success notification
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: #059669;
-      color: white;
-      padding: 1rem 2rem;
-      border-radius: 6px;
-      font-weight: 600;
-      z-index: 10000;
-      animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-      notification.style.animation = 'slideOut 0.3s ease';
-      setTimeout(() => notification.remove(), 300);
-    }, 3000);
-  }
 
   // Ensure modal is hidden on page load
   const modal = document.getElementById('create-modal');
@@ -226,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (response.ok) {
           window.hideCreateChallenge();
           loadChallenges(); // Reload challenges
-          showSuccessMessage('Challenge created successfully!');
+          showSuccess('Challenge created successfully!');
         } else {
           const error = await response.json();
           alert(error.message || 'Error creating challenge');
