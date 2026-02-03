@@ -209,10 +209,10 @@
   opacity: 0.6;
 }
 
-.view-btn {
-  background: transparent;
-  color: #d4a84b;
-  border: 2px solid #d4a84b;
+.delete-btn {
+  background: #dc2626;
+  color: #fff;
+  border: none;
   padding: 0.75rem 1rem;
   border-radius: 6px;
   font-weight: 600;
@@ -220,9 +220,8 @@
   transition: all 0.3s ease;
 }
 
-.view-btn:hover {
-  background: #d4a84b;
-  color: #0f1419;
+.delete-btn:hover {
+  background: #b91c1c;
 }
 
 .loading {

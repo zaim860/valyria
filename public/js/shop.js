@@ -91,9 +91,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     ${isOwned || !canAfford ? 'disabled' : ''}>
               ${isOwned ? 'Already Owned' : !canAfford ? 'Not Enough Points' : 'Purchase Spell'}
             </button>
-            <button class="preview-btn" onclick="previewSpell(${spell.spell_id})">
-              Preview
-            </button>
           </div>
         </div>
       `;
@@ -189,10 +186,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const modal = document.getElementById('purchase-modal');
     modal.hidden = true;
     currentPurchase = null;
-  };
-
-  window.previewSpell = function(spellId) {
-    alert(`Spell Preview #${spellId}\n\nThis feature will show:\n• Spell animation preview\n• Detailed abilities\n• Usage examples\n• Magical effects`);
   };
 
   window.previewHouse = function(houseId) {

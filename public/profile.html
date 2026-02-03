@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile - Magical Academia</title>
+  <title>Profile - Valyria</title>
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/profile.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 </head>
 <body>
   <nav class="nav">
-    <a href="/" class="brand">Magical Academia</a>
+    <a href="/" class="brand">Valyria</a>
     <div class="links">
       <a href="/" class="link">Dashboard</a>
       <a href="/challenges" class="link">Challenges</a>
@@ -75,15 +75,6 @@
               <div class="stat-subtext" id="house-names">No houses joined</div>
             </div>
           </div>
-
-          <div class="stat-card challenges">
-            <div class="stat-icon">🎯</div>
-            <div class="stat-content">
-              <div class="stat-number" id="challenges-completed">0</div>
-              <div class="stat-label">Challenges Completed</div>
-              <div class="stat-subtext">Keep up the great work!</div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -92,6 +83,36 @@
         <h2 class="section-title">Achievements & Milestones</h2>
         <div class="achievements-grid" id="achievements-grid">
           <div class="loading">Loading achievements...</div>
+        </div>
+      </div>
+
+      <!-- Collections Section -->
+      <div class="collections-section">
+        <div class="collection-toggles">
+          <button class="toggle-btn active" id="spells-toggle" onclick="showSpellsCollection()">
+            <span class="toggle-icon">📚</span>
+            View My Spells
+          </button>
+          <button class="toggle-btn" id="houses-toggle" onclick="showHousesCollection()">
+            <span class="toggle-icon">🏰</span>
+            View My Houses
+          </button>
+        </div>
+
+        <!-- Spells Collection -->
+        <div id="spells-collection-section" class="collection-section active">
+          <h3 class="collection-title">Your Spell Collection</h3>
+          <div id="spells-collection" class="collection-grid">
+            <div class="loading">Loading your spells...</div>
+          </div>
+        </div>
+
+        <!-- Houses Collection -->
+        <div id="houses-collection-section" class="collection-section">
+          <h3 class="collection-title">Your House Memberships</h3>
+          <div id="houses-collection" class="collection-grid">
+            <div class="loading">Loading your memberships...</div>
+          </div>
         </div>
       </div>
 

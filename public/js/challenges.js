@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', function() {
           <button class="complete-btn" onclick="completeChallenge(${challenge.challenge_id}, ${challenge.points})">
             Complete Challenge
           </button>
-          <button class="view-btn" onclick="viewChallenge(${challenge.challenge_id})">
-            View Details
+          <button class="delete-btn" onclick="deleteChallenge(${challenge.challenge_id})">
+            Delete Challenge
           </button>
         </div>
       </div>
@@ -99,10 +99,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Show success message
         showSuccessMessage(`Challenge completed! You earned ${points} points.`);
         
-        // Update completed today counter
-        const completedToday = document.getElementById('completed-today');
-        completedToday.textContent = parseInt(completedToday.textContent) + 1;
-        
       } else {
         const error = await response.json();
         alert(error.message || 'Error completing challenge');
@@ -113,9 +109,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  window.viewChallenge = function(challengeId) {
-    // In a real app, this would show challenge details
-    alert(`Viewing details for Challenge #${challengeId}\n\nThis feature will show:\n• Challenge description\n• Completion history\n• Tips and guidance`);
+  window.deleteChallenge = async function(challengeId) {
+    if (!confirm('Are you sure you want to delete this challenge? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await makeAuthenticatedRequest(`/api/challenges/${challengeId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        showSuccessMessage('Challenge deleted successfully!');
+        loadChallenges(); // Reload challenges
+      } else {
+        const error = await response.json();
+        alert(error.message || 'Error deleting challenge');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Error deleting challenge');
+    }
   };
 
   window.showCreateChallenge = function() {

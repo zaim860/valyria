@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 // JWT Secret (in production, use environment variable)
-const JWT_SECRET = process.env.JWT_SECRET || 'magical_academia_secret_key_2024';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Generate JWT token
 module.exports.generateToken = (user) => {

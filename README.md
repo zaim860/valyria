@@ -1,4 +1,4 @@
-# Magical Academia - Wellness Challenge System
+# Valyria - Wellness Challenge System
 
 A backend API where users complete wellness challenges to earn points and spend them on spells and house memberships.
 

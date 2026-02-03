@@ -26,6 +26,10 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('user-email').textContent = userData.email || 'No email';
   document.getElementById('user-points').textContent = userData.points || 0;
 
+  // Store user data for collections
+  let userSpells = [];
+  let userHouses = [];
+
   // Calculate user level based on points
   function calculateLevel(points) {
     if (points < 100) return { level: 1, title: 'Novice Apprentice' };
@@ -61,21 +65,21 @@ document.addEventListener('DOMContentLoaded', function() {
       // Load user spells (authenticated)
       const spellsResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`);
       if (spellsResponse.ok) {
-        const spells = await spellsResponse.json();
-        document.getElementById('spell-count').textContent = spells.length || 0;
+        userSpells = await spellsResponse.json();
+        document.getElementById('spell-count').textContent = userSpells.length || 0;
         
-        const totalValue = spells.reduce((sum, spell) => sum + spell.cost, 0);
+        const totalValue = userSpells.reduce((sum, spell) => sum + spell.cost, 0);
         document.getElementById('spell-value').textContent = `Total value: ${totalValue} points`;
       }
 
       // Load user houses (authenticated)
       const housesResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/houses`);
       if (housesResponse.ok) {
-        const houses = await housesResponse.json();
-        document.getElementById('house-count').textContent = houses.length || 0;
+        userHouses = await housesResponse.json();
+        document.getElementById('house-count').textContent = userHouses.length || 0;
         
-        if (houses.length > 0) {
-          const houseNames = houses.map(house => house.name).join(', ');
+        if (userHouses.length > 0) {
+          const houseNames = userHouses.map(house => house.name).join(', ');
           document.getElementById('house-names').textContent = houseNames;
         }
       }
@@ -85,6 +89,9 @@ document.addEventListener('DOMContentLoaded', function() {
       
       // Load recent activity
       loadRecentActivity();
+
+      // Initialize collections display
+      displaySpellsCollection();
 
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -200,6 +207,93 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="activity-time">${activity.time}</div>
       </div>
     `).join('');
+  }
+
+  // Toggle functions for collections
+  window.showSpellsCollection = function() {
+    // Update toggle buttons
+    document.getElementById('spells-toggle').classList.add('active');
+    document.getElementById('houses-toggle').classList.remove('active');
+    
+    // Show/hide sections
+    document.getElementById('spells-collection-section').classList.add('active');
+    document.getElementById('houses-collection-section').classList.remove('active');
+    
+    // Load spells
+    displaySpellsCollection();
+  };
+
+  window.showHousesCollection = function() {
+    // Update toggle buttons
+    document.getElementById('houses-toggle').classList.add('active');
+    document.getElementById('spells-toggle').classList.remove('active');
+    
+    // Show/hide sections
+    document.getElementById('houses-collection-section').classList.add('active');
+    document.getElementById('spells-collection-section').classList.remove('active');
+    
+    // Load houses
+    displayHousesCollection();
+  };
+
+  function displaySpellsCollection() {
+    const container = document.getElementById('spells-collection');
+    
+    if (userSpells.length === 0) {
+      container.innerHTML = `
+        <div class="empty-collection">
+          <h4>No Spells Yet</h4>
+          <p>You haven't collected any spells yet. Visit the Magical Shop to purchase your first spell!</p>
+          <a href="/shop" class="shop-link">Browse Spells</a>
+        </div>
+      `;
+    } else {
+      container.innerHTML = userSpells.map(spell => `
+        <div class="collection-item spell">
+          <div class="item-icon">✨</div>
+          <div class="item-header">
+            <div>
+              <h4 class="item-name">${spell.name}</h4>
+              <div class="item-cost">${spell.cost} pts</div>
+            </div>
+          </div>
+          <p class="item-description">${spell.description}</p>
+          <div class="item-date">
+            📅 Acquired: ${new Date(spell.acquired_at).toLocaleDateString()}
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function displayHousesCollection() {
+    const container = document.getElementById('houses-collection');
+    
+    if (userHouses.length === 0) {
+      container.innerHTML = `
+        <div class="empty-collection">
+          <h4>No House Memberships</h4>
+          <p>You haven't joined any magical houses yet. Visit the Magical Shop to join your first house!</p>
+          <a href="/shop" class="shop-link">Browse Houses</a>
+        </div>
+      `;
+    } else {
+      container.innerHTML = userHouses.map(house => `
+        <div class="collection-item house">
+          <div class="item-icon">🏰</div>
+          <div class="item-header">
+            <div>
+              <h4 class="item-name">${house.name}</h4>
+              <div class="item-cost">${house.cost} pts</div>
+            </div>
+          </div>
+          <p class="item-description">${house.description}</p>
+          <div class="item-date">
+            🎉 Joined: ${new Date(house.joined_at).toLocaleDateString()}
+          </div>
+        </div>
+      `).join('');
+    }
   }
 
   // Logout functionality
