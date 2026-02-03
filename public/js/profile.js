@@ -237,6 +237,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const points = user.points || 0;
     const userTitle = user.title || user.highest_title_achieved || 'Novice Apprentice';
     
+    // Get spell and house counts
+    const spellCount = parseInt(document.getElementById('spell-count').textContent) || 0;
+    const houseCount = parseInt(document.getElementById('house-count').textContent) || 0;
+    
     const achievements = [
       {
         icon: '🌟',
@@ -254,19 +258,25 @@ document.addEventListener('DOMContentLoaded', function() {
         icon: '📚',
         title: 'Spell Collector',
         desc: 'Purchase your first spell',
-        unlocked: document.getElementById('spell-count').textContent > 0
+        unlocked: spellCount > 0
       },
       {
         icon: '🏰',
         title: 'House Member',
         desc: 'Join a magical house',
-        unlocked: document.getElementById('house-count').textContent > 0
+        unlocked: houseCount > 0
       },
       {
-        icon: '⚡',
-        title: 'Power User',
-        desc: 'Earn 500 points',
-        unlocked: points >= 500
+        icon: '✨',
+        title: 'Spell Master',
+        desc: 'Collect 5 spells in your spellbook',
+        unlocked: spellCount >= 5
+      },
+      {
+        icon: '🏛️',
+        title: 'House Collector',
+        desc: 'Join all 4 magical houses',
+        unlocked: houseCount >= 4
       },
       {
         icon: '👑',
