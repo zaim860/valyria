@@ -73,12 +73,21 @@ module.exports.createCompletion = (req, res) => {
     model.createCompletion({ challenge_id, user_id, details }, (err3, result) => {
         if (err3) return res.status(500).json({ message: "Internal Server Error" });
 
-        model.addPointsToUser(user_id, pointsToAdd, () => {
-            return res.status(201).json({
-                completion_id: result.insertId,
-                challenge_id,
-                user_id,
-                details
+        model.addPointsToUser(user_id, pointsToAdd, (err) => {
+            if (err) return res.status(500).json({ message: "Internal Server Error" });
+            
+            // Update title after adding points (same as shop does after deducting)
+            const userModel = require('../models/userModel');
+            userModel.updateHighestTitle(user_id, (titleErr) => {
+                if (titleErr) console.error("Error updating title after earning points:", titleErr);
+                // Continue regardless of title update success
+                
+                return res.status(201).json({
+                    completion_id: result.insertId,
+                    challenge_id,
+                    user_id,
+                    details
+                });
             });
         });
     });

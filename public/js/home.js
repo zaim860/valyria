@@ -21,29 +21,45 @@ document.addEventListener('DOMContentLoaded', function() {
     return fetch(url, { ...defaultOptions, ...options });
   }
 
-  // Update welcome message and stats
+  // Store fresh user data and collections
+  let freshUserData = userData; // Will be updated with fresh data from server
+  let userSpells = [];
+  let userHouses = [];
+
+  // Update welcome message and stats with initial data
   document.getElementById('username').textContent = userData.username || 'Student';
   document.getElementById('user-points').textContent = userData.points || 0;
 
   // Load dashboard data
   async function loadDashboard() {
     try {
+      // First, get fresh user data from server
+      const userResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}`);
+      if (userResponse.ok) {
+        freshUserData = await userResponse.json();
+        // Update localStorage with fresh data
+        localStorage.setItem('userData', JSON.stringify(freshUserData));
+        // Update UI with fresh data
+        document.getElementById('username').textContent = freshUserData.username || 'Student';
+        document.getElementById('user-points').textContent = freshUserData.points || 0;
+      }
+
       // Load user spells count (authenticated)
       const spellsResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/spells`);
       if (spellsResponse.ok) {
-        const spells = await spellsResponse.json();
-        document.getElementById('spell-count').textContent = spells.length || 0;
+        userSpells = await spellsResponse.json();
+        document.getElementById('spell-count').textContent = userSpells.length || 0;
       }
 
       // Load user houses count (authenticated)
       const housesResponse = await makeAuthenticatedRequest(`/api/users/${userData.user_id}/houses`);
       if (housesResponse.ok) {
-        const houses = await housesResponse.json();
-        document.getElementById('house-count').textContent = houses.length || 0;
+        userHouses = await housesResponse.json();
+        document.getElementById('house-count').textContent = userHouses.length || 0;
       }
 
-      // Load recent activity
-      loadRecentActivity();
+      // Load recent activity with fresh user data
+      loadRecentActivity(freshUserData);
 
     } catch (error) {
       console.error('Error loading dashboard:', error);
@@ -56,30 +72,46 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function loadRecentActivity() {
-    const container = document.getElementById('recent-activity');
+  function loadRecentActivity(user) {
+    const container = document.getElementById('activity-timeline');
     
-    // Simulate recent activity (in a real app, this would come from an API)
+    // Create activity based on user data (same logic as profile page)
     const activities = [
       {
-        icon: '⭐',
+        icon: '🎉',
         title: 'Welcome to Magical Academia!',
-        desc: 'Your magical wellness journey begins now',
-        time: 'Just now'
+        desc: 'Your magical journey has begun',
+        time: 'Today'
       },
       {
-        icon: '🎯',
-        title: 'Ready for challenges?',
-        desc: 'Visit the Challenges page to start earning points',
-        time: '1 min ago'
-      },
-      {
-        icon: '🛒',
-        title: 'Explore the Magical Shop',
-        desc: 'Discover spells and houses waiting for you',
-        time: '2 min ago'
+        icon: '⭐',
+        title: `Earned ${user.points || 0} points`,
+        desc: 'Keep completing challenges to earn more',
+        time: 'Recently'
       }
     ];
+
+    // Add spell-related activity if user has spells
+    const spellCount = userSpells.length || 0;
+    if (spellCount > 0) {
+      activities.splice(1, 0, {
+        icon: '📚',
+        title: `Collected ${spellCount} spell${spellCount > 1 ? 's' : ''}`,
+        desc: 'Your magical abilities are growing',
+        time: 'Recently'
+      });
+    }
+
+    // Add house-related activity if user has houses
+    const houseCount = userHouses.length || 0;
+    if (houseCount > 0) {
+      activities.splice(1, 0, {
+        icon: '🏰',
+        title: `Joined ${houseCount} house${houseCount > 1 ? 's' : ''}`,
+        desc: 'You are now part of the magical community',
+        time: 'Recently'
+      });
+    }
 
     container.innerHTML = activities.map(activity => `
       <div class="activity-item">
